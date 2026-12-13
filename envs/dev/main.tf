@@ -32,6 +32,8 @@ module "eks" {
   node_max_size       = 4
   node_disk_size      = 20
   tags                = local.common_tags
+
+  github_actions_role_arn = "arn:aws:iam::023703348935:role/github-actions-terraform-role"
 }
 
 module "alb_controller" {

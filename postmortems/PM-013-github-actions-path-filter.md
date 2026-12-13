@@ -35,7 +35,7 @@ Used `workflow_dispatch` — the manual trigger already defined in the workflow:
 
 ```bash
 gh workflow run "Terraform Apply" \
-  --repo ibraheemcisse/aws-terraform-platform
+  --repo aviseksaha/avisek-aws-terraform-platform
 ```
 
 Then approved the environment gate in the GitHub UI. Workflow ran successfully.

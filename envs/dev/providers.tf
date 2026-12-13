@@ -53,7 +53,7 @@ provider "helm" {
       args = [
         "eks", "get-token",
         "--cluster-name", module.eks.cluster_name,
-        "--region", "us-east-1"
+        "--region", "ap-south-1"
       ]
     }
   }

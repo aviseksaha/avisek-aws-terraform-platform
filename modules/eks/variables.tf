@@ -70,3 +70,8 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "github_actions_role_arn" {
+  description = "IAM role ARN for GitHub Actions — granted explicit EKS access"
+  type        = string
+}

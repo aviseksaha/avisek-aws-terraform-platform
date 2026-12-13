@@ -26,7 +26,7 @@ resource "aws_eks_cluster" "this" {
 
   access_config {
     authentication_mode                         = "API_AND_CONFIG_MAP"
-    bootstrap_cluster_creator_admin_permissions = true
+    bootstrap_cluster_creator_admin_permissions = false
   }
 
   enabled_cluster_log_types = [
@@ -131,10 +131,23 @@ resource "aws_eks_addon" "ebs_csi" {
 }
 
 # ── GITHUB ACTIONS EKS ACCESS ────────────────────────────────────────
-# Access entry is created manually or via bootstrap_cluster_creator_admin_permissions.
-# Managing it here causes 409 conflicts on re-apply since EKS auto-creates
-# an entry for the cluster creator. The role retains cluster-admin access
-# through the existing access entry created during the first apply.
+# WAF:Reliability — explicit access entry, not dependent on which
+# principal happened to create the cluster first
+resource "aws_eks_access_entry" "github_actions" {
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = var.github_actions_role_arn
+  type          = "STANDARD"
+}
+
+resource "aws_eks_access_policy_association" "github_actions_admin" {
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = var.github_actions_role_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+}
 
 resource "aws_eks_addon" "pod_identity_agent" {
   cluster_name                = aws_eks_cluster.this.name

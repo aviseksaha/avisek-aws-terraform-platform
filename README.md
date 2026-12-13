@@ -133,7 +133,7 @@ GitOps delivery layer. ArgoCD installed via Helm with the app-of-apps pattern. A
 
 ```
 Pattern:   app-of-apps
-Repo:      github.com/ibraheemcisse/aws-terraform-platform
+Repo:      github.com/aviseksaha/avisek-aws-terraform-platform
 Path:      k8s/apps/
 Sync:      automated, prune=true, selfHeal=true
 ```
@@ -192,7 +192,7 @@ GitHub Actions authenticates to AWS via OIDC — no static access keys stored an
 ```
 OIDC provider: token.actions.githubusercontent.com
 Role:          github-actions-terraform-role
-Trust:         repo:ibraheemcisse/aws-terraform-platform:*
+Trust:         repo:aviseksaha/avisek-aws-terraform-platform:*
 ```
 
 ### Workflows
@@ -334,7 +334,7 @@ Real incidents encountered and resolved during the build. Documented here becaus
 | PM-007 | ArgoCD CRD race condition | kubernetes_manifest validated at plan time before CRDs exist | null_resource + time_sleep + local-exec |
 | PM-008 | Fluent Bit CreateContainerConfigError | Missing fluent-bit-cluster-info ConfigMap | Created ConfigMap, now in manifests |
 | PM-009 | GitHub Actions EKS auth failure | Role not mapped in EKS RBAC | EKS access entries + token-based provider |
-| PM-010 | Node pod limit hit | t3.small hard limit of 11 pods per node | Scaled to 3 nodes |
+| PM-010 | Node pod limit hit | t3.small hard limit of 11 pods per node | Scaled to 4 nodes |
 | PM-011 | DNS flapping to EKS endpoint | Local resolver issue | Added static entry to /etc/hosts |
 | PM-012 | ArgoCD reverting image tags | ArgoCD out of sync, overwriting manual patches | Force refresh + pinned image tags in Git |
 | PM-013 | GitHub Actions path filter | Empty commit did not trigger workflow | Used workflow_dispatch for manual trigger |
