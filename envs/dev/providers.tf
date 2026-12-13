@@ -33,7 +33,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = "us-east-1"
   default_tags {
     tags = {
       Project     = "aws-terraform-platform"
@@ -68,7 +68,7 @@ provider "kubernetes" {
     args = [
       "eks", "get-token",
       "--cluster-name", module.eks.cluster_name,
-      "--region", "ap-south-1"
+      "--region", "us-east-1"
     ]
   }
 }

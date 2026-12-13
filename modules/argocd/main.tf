@@ -61,7 +61,7 @@ resource "null_resource" "root_app" {
 
   provisioner "local-exec" {
     command = <<-EOT
-      aws eks update-kubeconfig --name ${var.cluster_name} --region ap-south-1 && \
+      aws eks update-kubeconfig --name ${var.cluster_name} --region us-east-1 && \
       kubectl apply -f - <<'MANIFEST'
 apiVersion: argoproj.io/v1alpha1
 kind: Application

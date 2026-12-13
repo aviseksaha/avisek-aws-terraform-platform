@@ -5,7 +5,7 @@ metadata:
   namespace: amazon-cloudwatch
 data:
   cluster.name: evershop-dev
-  logs.region: ap-south-1
+  logs.region: us-east-1
   http.server: "On"
   http.port: "2020"
   read.head: "Off"
