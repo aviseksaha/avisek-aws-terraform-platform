@@ -85,7 +85,7 @@ resource "helm_release" "alb_controller" {
   }
   set {
     name  = "region"
-    value = "ap-south-1"
+    value = "us-east-1"
   }
 
   depends_on = [

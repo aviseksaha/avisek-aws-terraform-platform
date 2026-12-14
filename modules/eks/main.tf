@@ -7,6 +7,12 @@ locals {
 
 data "aws_caller_identity" "current" {}
 
+data "aws_eks_addon_version" "pod_identity_agent" {
+  addon_name         = "eks-pod-identity-agent"
+  kubernetes_version = var.cluster_version
+  most_recent        = true
+}
+
 data "tls_certificate" "eks" {
   url = aws_eks_cluster.this.identity[0].oidc[0].issuer
 }
@@ -119,7 +125,6 @@ resource "aws_eks_addon" "vpc_cni" {
 resource "aws_eks_addon" "ebs_csi" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "aws-ebs-csi-driver"
-  service_account_role_arn    = aws_iam_role.ebs_csi.arn
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
   tags                        = local.common_tags
@@ -127,6 +132,7 @@ resource "aws_eks_addon" "ebs_csi" {
   depends_on = [
     aws_eks_node_group.general,
     aws_iam_role_policy_attachment.ebs_csi,
+    aws_eks_pod_identity_association.ebs_csi,
   ]
 }
 
@@ -152,7 +158,7 @@ resource "aws_eks_access_policy_association" "github_actions_admin" {
 resource "aws_eks_addon" "pod_identity_agent" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "eks-pod-identity-agent"
-  addon_version               = "v1.3.0-eksbuild.1"
+  addon_version               = data.aws_eks_addon_version.pod_identity_agent.version
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 

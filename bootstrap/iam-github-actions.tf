@@ -8,8 +8,8 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
 
   # GitHub's OIDC thumbprint (stable, published by GitHub)
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
@@ -30,11 +30,16 @@ data "aws_iam_policy_document" "github_actions_assume" {
       identifiers = [aws_iam_openid_connect_provider.github.arn]
     }
 
-    # Scope trust to this repo only — any ref (branch, tag, PR)
+    # Allow only the plan workflow's PR/main subjects and the protected
+    # GitHub Actions environment used by the apply workflow.
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]
+      values = [
+        "repo:${var.github_repo}:pull_request",
+        "repo:${var.github_repo}:ref:refs/heads/main",
+        "repo:${var.github_repo}:environment:dev",
+      ]
     }
 
     condition {
@@ -46,8 +51,9 @@ data "aws_iam_policy_document" "github_actions_assume" {
 }
 
 resource "aws_iam_role" "github_actions" {
-  name               = "github-actions-terraform-role"
-  assume_role_policy = data.aws_iam_policy_document.github_actions_assume.json
+  name                 = "github-actions-terraform-role"
+  assume_role_policy   = data.aws_iam_policy_document.github_actions_assume.json
+  max_session_duration = 3600
 
   tags = {
     Project   = "aws-terraform-platform"

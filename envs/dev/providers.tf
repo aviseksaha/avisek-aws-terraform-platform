@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.10.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -53,7 +53,7 @@ provider "helm" {
       args = [
         "eks", "get-token",
         "--cluster-name", module.eks.cluster_name,
-        "--region", "ap-south-1"
+        "--region", "us-east-1"
       ]
     }
   }

@@ -38,7 +38,7 @@ resource "aws_cloudwatch_log_group" "dataplane" {
 # No OIDC provider reference — role is cluster-agnostic
 data "aws_iam_policy_document" "pod_identity_assume" {
   statement {
-    effect  = "Allow"
+    effect = "Allow"
     actions = [
       "sts:AssumeRole",
       "sts:TagSession"
@@ -113,11 +113,23 @@ resource "null_resource" "container_insights" {
   triggers = {
     cluster_name = var.cluster_name
     region       = data.aws_region.current.name
+    manifest_url = "https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluent-bit-quickstart.yaml"
   }
 
   provisioner "local-exec" {
-    interpreter = ["/bin/sh", "-c"]
-    command     = "aws eks update-kubeconfig --name ${var.cluster_name} --region ${data.aws_region.current.name} && curl -s https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluent-bit-quickstart.yaml | sed 's/{{cluster_name}}/${var.cluster_name}/g' | sed 's/{{region_name}}/${data.aws_region.current.name}/g' | sed 's/{{http_server_toggle}}/On/g' | sed 's/{{http_server_port}}/2020/g' | sed 's/{{read_from_head}}/Off/g' | sed 's/{{read_from_tail}}/On/g' | kubectl apply -f - || true"
+    interpreter = ["/bin/bash", "-c"]
+    command     = <<-EOT
+      set -euo pipefail
+      aws eks update-kubeconfig --name ${var.cluster_name} --region ${data.aws_region.current.name}
+      curl -fsSL "${self.triggers.manifest_url}" \
+        | sed 's/{{cluster_name}}/${var.cluster_name}/g' \
+        | sed 's/{{region_name}}/${data.aws_region.current.name}/g' \
+        | sed 's/{{http_server_toggle}}/On/g' \
+        | sed 's/{{http_server_port}}/2020/g' \
+        | sed 's/{{read_from_head}}/Off/g' \
+        | sed 's/{{read_from_tail}}/On/g' \
+        | kubectl apply -f -
+    EOT
   }
 
   depends_on = [

@@ -21,7 +21,7 @@ module "eks" {
   source = "../../modules/eks"
 
   cluster_name        = var.cluster_name
-  cluster_version     = "1.31"
+  cluster_version     = "1.37"
   environment         = var.environment
   vpc_id              = module.networking.vpc_id
   private_subnet_ids  = module.networking.private_subnet_ids
@@ -43,6 +43,8 @@ module "alb_controller" {
   environment  = var.environment
   vpc_id       = module.networking.vpc_id
   tags         = local.common_tags
+
+  depends_on = [module.eks]
 }
 
 # Wait for ALB controller webhook pod to become ready before ArgoCD
@@ -71,4 +73,6 @@ module "observability" {
   environment        = var.environment
   log_retention_days = 7
   tags               = local.common_tags
+
+  depends_on = [module.eks]
 }

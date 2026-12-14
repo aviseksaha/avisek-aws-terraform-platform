@@ -65,7 +65,7 @@ resource "aws_iam_role_policy_attachment" "node_ssm_policy" {
 # No cluster-specific trust policy — role is portable across clusters
 data "aws_iam_policy_document" "pod_identity_assume" {
   statement {
-    effect  = "Allow"
+    effect = "Allow"
     actions = [
       "sts:AssumeRole",
       "sts:TagSession"
@@ -99,6 +99,8 @@ resource "aws_eks_pod_identity_association" "ebs_csi" {
   service_account = "ebs-csi-controller-sa"
   role_arn        = aws_iam_role.ebs_csi.arn
   tags            = var.tags
+
+  depends_on = [aws_eks_addon.pod_identity_agent]
 }
 
 # ── ECR PULL POD IDENTITY ROLE ────────────────────────────────────────
@@ -121,4 +123,6 @@ resource "aws_eks_pod_identity_association" "ecr_pull" {
   service_account = "healthcare-sa"
   role_arn        = aws_iam_role.ecr_pull.arn
   tags            = var.tags
+
+  depends_on = [aws_eks_addon.pod_identity_agent]
 }

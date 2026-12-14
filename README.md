@@ -14,13 +14,13 @@ A production-grade EKS platform on AWS, provisioned entirely as code, delivering
 |-------|-----------|
 | Cloud | AWS (us-east-1) |
 | Kubernetes | EKS 1.30 |
-| IaC | Terraform >= 1.5.0 |
+| IaC | Terraform >= 1.10.0 |
 | GitOps | ArgoCD 6.7.3 |
 | Ingress | AWS Load Balancer Controller 1.7.1 |
 | Storage | EBS CSI Driver (gp2) |
 | Observability | CloudWatch Container Insights + Fluent Bit |
 | CI/CD | GitHub Actions (OIDC) |
-| Remote state | S3 + DynamoDB |
+| Remote state | Versioned S3 + native S3 lock file |
 | Application | FastAPI Healthcare API + PostgreSQL 15 |
 
 ---
@@ -30,9 +30,13 @@ A production-grade EKS platform on AWS, provisioned entirely as code, delivering
 ```
 aws-terraform-platform/
 ├── bootstrap/                  # One-time state backend setup
-│   ├── main.tf                 # S3 bucket + DynamoDB lock table
+│   ├── backend.tf              # Bootstrap state in S3 with native locking
+│   ├── iam-github-actions.tf   # OIDC provider, trust, and deployment role
+│   ├── outputs.tf
+│   ├── providers.tf
+│   ├── s3-state.tf             # Encrypted, versioned state bucket
 │   ├── variables.tf
-│   └── outputs.tf
+│   └── versions.tf
 ├── modules/
 │   ├── networking/             # VPC, subnets, NAT, IGW, route tables
 │   ├── eks/                    # Cluster, node groups, OIDC, addons, IRSA
@@ -59,20 +63,25 @@ aws-terraform-platform/
 
 ### bootstrap
 
-Creates the S3 bucket and DynamoDB table that all Terraform state depends on. Run once manually with local state — the bootstrap problem solved correctly.
+Creates the versioned S3 bucket that stores Terraform state. The bootstrap project stores its state at `bootstrap/terraform.tfstate` in this bucket and uses S3 native lock files. On first setup, initialize with `-backend=false` and apply locally to create the bucket; then run `terraform init -migrate-state` to move bootstrap state into S3. On later checkouts, initialize normally with `terraform init`.
 
 ```
 S3 bucket:      aws-terraform-platform-tfstate-{account_id}
-DynamoDB table: terraform-state-lock
+Bootstrap key:  bootstrap/terraform.tfstate
 Encryption:     aws:kms
 Versioning:     enabled
 Public access:  blocked
+Locking:        S3 native lock file
 ```
 
 ```bash
 cd bootstrap
-terraform init
+mv backend.tf backend.tf.disabled
+terraform init -reconfigure
+terraform plan -var="account_id=YOUR_ACCOUNT_ID"
 terraform apply -var="account_id=YOUR_ACCOUNT_ID"
+mv backend.tf.disabled backend.tf
+terraform init -migrate-state
 ```
 
 ### modules/networking
@@ -168,18 +177,17 @@ Retention: 7 days (cost-optimised for non-production).
 
 ## Remote State
 
-State is isolated per environment using separate S3 key paths and a shared DynamoDB lock table.
+State is isolated per project/environment using separate S3 key paths and S3 native lock files.
 
 ```
 S3 bucket: aws-terraform-platform-tfstate-{account_id}
 ├── dev/terraform.tfstate
 ├── staging/terraform.tfstate
 └── prod/terraform.tfstate
-
-DynamoDB: terraform-state-lock (shared, LockID per key path)
+└── bootstrap/terraform.tfstate
 ```
 
-State locking prevents concurrent applies. If a process is killed mid-apply, run `terraform force-unlock <LOCK_ID>` after confirming no other apply is running.
+S3 lock files prevent concurrent operations. If a process is killed mid-operation, run `terraform force-unlock <LOCK_ID>` after confirming no other operation is running.
 
 ---
 
@@ -254,7 +262,7 @@ kubectl get applications -n argocd
 ```bash
 cd envs/dev
 terraform destroy -auto-approve
-# Bootstrap resources (S3 + DynamoDB) intentionally preserved
+# Bootstrap state bucket intentionally preserved
 ```
 
 ---
@@ -313,7 +321,7 @@ Every architectural decision maps to a WAF pillar. This table makes the reasonin
 | Performance Efficiency | Right-sized compute | t3.small dev / t3.medium prod via tfvars |
 | Performance Efficiency | Fast storage | EBS gp2 for PostgreSQL |
 | Cost Optimization | Minimal compute | t3.small nodes, min_size=1 in dev |
-| Cost Optimization | On-demand billing | PAY_PER_REQUEST DynamoDB |
+| Reliability | State recovery | Versioned S3 remote state with native locking |
 | Cost Optimization | Log retention | 7 days in dev (not indefinite) |
 | Cost Optimization | Destroy workflow | Full teardown between sessions |
 
@@ -345,7 +353,7 @@ Full postmortem writeups in [`postmortems/`](./postmortems/).
 
 ## Related Content
 
-- **Blog post 1:** Remote Terraform state with S3 + DynamoDB locking
+- **Blog post 1:** Remote Terraform state with S3 native locking
 - **Blog post 2:** Reusable Terraform modules for multi-environment EKS
 - **Blog post 3:** End-to-end CI/CD on EKS — GitHub Actions + ArgoCD
 - **Blog post 4:** AWS Well-Architected Framework mapped to a real EKS platform

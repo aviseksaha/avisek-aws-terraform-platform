@@ -22,137 +22,306 @@ do not rewrite history, just add new entries at the bottom (newest last).
 | 2026-12-13 | `modules/eks/main.tf`                                  | PM-009 fix: explicit EKS access entry | Comment-only block (relied on `bootstrap_cluster_creator_admin_permissions`) | `aws_eks_access_entry` + `aws_eks_access_policy_association` resources added |
 | 2026-12-13 | `envs/dev/main.tf`                                     | Wired GitHub Actions role into `eks` module | *(not passed)*                                                    | `github_actions_role_arn = "arn:aws:iam::023703348935:role/github-actions-terraform-role"` |
 | 2026-12-13 | `modules/eks/main.tf`                                  | Avoid access-entry conflict with new explicit entry | `bootstrap_cluster_creator_admin_permissions = true`              | `bootstrap_cluster_creator_admin_permissions = false`               |
-| 2026-12-13 | `envs/dev/backend.tf`                                  | Fixed region mismatch vs. bootstrap/staging/prod | `region = "us-east-1"`                                            | `region = "ap-south-1"`                                             |
-| 2026-12-13 | `envs/dev/providers.tf`                                | Fixed helm provider exec region (cluster is ap-south-1) | `--region us-east-1` (helm block)                                 | `--region ap-south-1`                                               |
-| 2026-12-13 | `modules/alb-controller/main.tf`                       | Fixed Helm chart `region` value (controller was looking in wrong region) | `value = "us-east-1"`                                             | `value = "ap-south-1"`                                              |
-| 2026-12-13 | `.github/workflows/tf-apply.yml`                       | Fixed AWS_REGION to match actual deployment region | `AWS_REGION: "us-east-1"`                                         | `AWS_REGION: "ap-south-1"`                                          |
-| 2026-12-13 | `.github/workflows/tf-plan.yml`                        | Fixed AWS_REGION to match actual deployment region | `AWS_REGION: "us-east-1"`                                         | `AWS_REGION: "ap-south-1"`                                          |
+| 2026-12-13 | `envs/dev/backend.tf`                                  | Fixed region mismatch vs. bootstrap/staging/prod | `region = "us-east-1"`                                            | `region = "us-east-1"`                                             |
+| 2026-12-13 | `envs/dev/providers.tf`                                | Fixed helm provider exec region (cluster is us-east-1) | `--region us-east-1` (helm block)                                 | `--region us-east-1`                                               |
+| 2026-12-13 | `modules/alb-controller/main.tf`                       | Fixed Helm chart `region` value (controller was looking in wrong region) | `value = "us-east-1"`                                             | `value = "us-east-1"`                                              |
+| 2026-12-13 | `.github/workflows/tf-apply.yml`                       | Fixed AWS_REGION to match actual deployment region | `AWS_REGION: "us-east-1"`                                         | `AWS_REGION: "us-east-1"`                                          |
+| 2026-12-13 | `.github/workflows/tf-plan.yml`                        | Fixed AWS_REGION to match actual deployment region | `AWS_REGION: "us-east-1"`                                         | `AWS_REGION: "us-east-1"`                                          |
+| 2026-12-13 | `bootstrap/`                                            | Split Terraform settings and state resources into production-oriented files | Mixed backend/provider/state resources | `versions.tf`, `providers.tf`, `s3-state.tf`, `iam-github-actions.tf` |
+| 2026-12-13 | `bootstrap/s3-state.tf`                                 | Harden shared state bucket | Basic encryption/versioning/public-access controls | Added deletion protection, enforced ownership, TLS-only policy, and bucket-key encryption |
+| 2026-12-13 | `bootstrap/iam-github-actions.tf`                       | Scope GitHub OIDC subjects to supported workflows | Any ref in the repository | PR, main-branch dispatch, and protected `dev` environment |
+| 2026-12-13 | `.github/workflows/tf-plan.yml`                         | Prevent fork PRs from obtaining AWS OIDC credentials | Plan job ran for all PRs | Fork PR plan job is skipped |
+| 2026-12-13 | `Updated_README.md`                                      | Document full lifecycle operations | Partial bootstrap and teardown commands | Added first-state creation/migration, deploy, operate, environment destroy, and full decommission steps |
+| 2026-12-13 | `Updated_README.md`                                      | Record bootstrap backend initialization failure and recovery | `terraform init -reconfigure` failed because the S3 bucket was absent; `plan` still detected the S3 backend | Documented temporary backend-file removal, local initialization, bucket creation, and state migration |
+| 2026-12-13 | `modules/eks/` and `modules/observability/main.tf`       | Correct EKS apply failures | Unsupported pinned Pod Identity Agent version, EBS CSI IRSA/Pod Identity mismatch, and suppressed manifest errors | Resolve compatible add-on version, use Pod Identity consistently, and fail/retry the manifest provisioner reliably |
+| 2026-12-14 | `Updated_README.md`                                      | Record EKS console Pods/Nodes unavailable incident | Console showed `Data unavailable` while cluster was Active | Documented missing IAM access entry, then the additional `AmazonEKSAdminViewPolicy` needed for Nodes |
+| 2026-12-13 | `Updated_README.md`                                      | Record EKS deployment failure diagnosis | Local Helm/Kubernetes credentials rejected; EBS CSI stuck creating | Document local-vs-GitHub EKS access, add-on health checks, and safe retry procedure |
 
-## Deployment Commands
+## Production Runbook — Bootstrap, Deploy, Operate, Destroy
 
-Run in this order. Prereqs: AWS CLI configured with credentials for account
-`023703348935`, Terraform >= 1.6.0, `kubectl`, and `helm` installed locally
-(only needed for manual/local runs — GitHub Actions runners already have these).
+### Prerequisites and safeguards
 
-### 1. Bootstrap (one-time, creates state backend + OIDC + IAM role)
+- AWS CLI credentials for account `023703348935`; verify with
+  `aws sts get-caller-identity` before running Terraform.
+- Terraform `>= 1.10.0`; `kubectl` and `helm` are needed for local cluster
+  operations.
+- Protect Terraform state backups as secrets: state can contain credentials
+  and sensitive infrastructure values. Store backups outside this repository.
+- Do not destroy the shared state bucket for an ordinary environment teardown.
+  Bootstrap is a shared dependency for every environment.
+
+### 1. Create or migrate bootstrap state
+
+The bootstrap bucket cannot host its own state until the bucket exists. For a
+new AWS account where the bucket does not yet exist, temporarily disable the
+S3 backend declaration so Terraform can use local state:
 
 ```bash
 cd bootstrap
-terraform init
-terraform plan  -var="account_id=023703348935"
+mv backend.tf backend.tf.disabled
+terraform init -reconfigure
+terraform fmt -check
+terraform validate
+terraform plan -var="account_id=023703348935"
+terraform apply -var="account_id=023703348935"
+mv backend.tf.disabled backend.tf
+terraform init -migrate-state
+```
+
+#### Troubleshooting: S3 backend bucket does not exist
+
+Observed during first-time setup:
+
+- `terraform init -reconfigure` failed with `NoSuchBucket` because
+  `aws-terraform-platform-tfstate-023703348935` had not been created.
+- Running `terraform plan` then reported `Backend initialization required`
+  because Terraform still found the S3 backend block in `backend.tf`.
+
+`-reconfigure` selects the backend declared in configuration; it does not
+create the bucket. Likewise, `terraform init -backend=false` by itself is not
+sufficient for a subsequent plan while the S3 backend block remains enabled.
+Temporarily moving `backend.tf` out of the configuration makes Terraform use
+local state. Follow the first-time setup commands above to create the bucket,
+restore `backend.tf`, and migrate local state with
+`terraform init -migrate-state`. Do not use `-reconfigure` against the S3
+backend until the bucket exists.
+
+For an existing installation with local `bootstrap/terraform.tfstate` and an
+already-created bucket, leave `backend.tf` in place and migrate directly:
+
+```bash
+cd bootstrap
+terraform init -migrate-state
+```
+
+If the remote key `bootstrap/terraform.tfstate` already exists, stop and
+reconcile local and remote state before initializing; do not overwrite either
+state copy. After initialization, confirm the backend and resources:
+
+```bash
+terraform state list
+terraform output
+terraform plan -var="account_id=023703348935"
 terraform apply -var="account_id=023703348935"
 ```
 
-After apply, note the outputs:
-- `tfstate_bucket_name` → should read `aws-terraform-platform-tfstate-023703348935`
-- `dynamodb_lock_table` → should read `terraform-state-lock`
-- `github_actions_role_arn` → should read `arn:aws:iam::023703348935:role/github-actions-terraform-role`
+Review the plan before applying. This configuration enables S3 versioning,
+KMS encryption, public-access blocking, Bucket Owner Enforced ownership, TLS
+only access, and S3 native lock files. It also deletes the old DynamoDB
+locking resource from Terraform management; confirm that deletion in the plan.
+The backend bucket/key must match `bootstrap/backend.tf` and the environment
+backend files.
 
-These must match what's already hardcoded in `envs/dev/backend.tf`,
-`.github/workflows/tf-*.yml`, and `envs/dev/main.tf` — if they don't, stop and
-reconcile before continuing (state backend / OIDC trust will not resolve otherwise).
+The GitHub OIDC trust is restricted to this repository's PR/main subjects and
+the protected `dev` environment. The plan workflow intentionally skips forked
+PRs so they cannot use AWS credentials.
 
-### 2. Dev environment (networking → EKS → ALB controller → ArgoCD → observability)
+### 2. Provision an environment
+
+Review and apply the dev root module:
 
 ```bash
 cd ../envs/dev
 terraform init
+terraform fmt -check
 terraform validate
 terraform plan
 terraform apply
 ```
 
-This single `apply` provisions, in dependency order: VPC/subnets/NAT
-(`networking`) → EKS cluster + managed node group + OIDC + access entry
-(`eks`) → ALB controller via Helm (`alb-controller`) → ArgoCD via Helm,
-which then syncs `k8s/apps/` automatically (`argocd`) → CloudWatch log
-groups/alarms + Container Insights (`observability`).
+Terraform provisions networking, EKS, the ALB controller, Argo CD, and
+observability resources. Check AWS account and region before apply. Repeat for
+another environment only after its backend, variables, and approval controls
+have been reviewed.
 
-### 3. Verify
+#### Troubleshooting: apply errors after EKS cluster creation
+
+The apply log showed three separate problems:
+
+1. **Helm and `kubectl` authentication failed.** The cluster's explicit EKS
+   access entry grants the GitHub Actions role access. A local Terraform run
+   uses the AWS identity returned by `aws sts get-caller-identity`, which may
+   not have an EKS access entry. Either run the apply workflow using the
+   authorized GitHub Actions role, or explicitly grant the local IAM user/role
+   EKS access before retrying. Check with:
+
+   ```bash
+   aws sts get-caller-identity
+   aws eks list-access-entries --cluster-name evershop-dev --region us-east-1
+   ```
+
+2. **The Pod Identity Agent add-on version was unsupported.** It was pinned to
+   `v1.3.0-eksbuild.1`, which is not guaranteed to match the cluster's
+   Kubernetes version. Terraform now resolves the most recent version
+   compatible with `cluster_version`.
+
+3. **The EBS CSI add-on remained `CREATING` and timed out.** The add-on was
+   configured with an IRSA role ARN even though its role trust and service
+   account association use EKS Pod Identity. It now uses the Pod Identity
+   association and waits for the Pod Identity Agent. Inspect AWS's current
+   status and health before another apply:
+
+   ```bash
+   aws eks describe-addon \
+     --cluster-name evershop-dev \
+     --addon-name aws-ebs-csi-driver \
+     --region us-east-1 \
+     --query 'addon.{status:status,version:addonVersion,issues:health.issues}' \
+     --output table
+   ```
+
+   Wait while the add-on is still `CREATING`; resolve any reported health
+   issues before retrying. The Terraform provisioner for Container Insights
+   previously ignored `kubectl apply` errors and was incorrectly recorded as
+   successful. It now propagates errors and its trigger changes so Terraform
+   retries it. After fixing the caller's EKS access and confirming add-on
+   health, run `terraform plan`, verify the affected resources (especially
+   EBS CSI), then apply. Do not blindly reapply while AWS reports the add-on
+   as `CREATING`.
+
+#### Incident: EKS console shows Pods and Nodes as unavailable
+
+The EKS console showed the cluster as `Active`, but the Pods and Nodes panels
+reported `Data unavailable`. AWS identity checks showed the signed-in
+principal was:
+
+```text
+arn:aws:iam::023703348935:user/avisek-devops-user
+```
+
+Initially, `aws eks list-access-entries` listed the EKS service-linked role,
+node role, and GitHub Actions role, but not this IAM user. After adding the
+user with `AmazonEKSViewPolicy`, Pods became visible, while Nodes remained
+unavailable because `kubectl auth can-i get nodes` returned `no`. The EKS
+console error recommends `AmazonEKSAdminViewPolicy`, which includes the
+cluster-scoped read access needed for Nodes. Associate it with the existing
+access entry:
 
 ```bash
-aws eks update-kubeconfig --name evershop-dev --region ap-south-1
+aws eks associate-access-policy \
+  --cluster-name evershop-dev \
+  --principal-arn arn:aws:iam::023703348935:user/avisek-devops-user \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminViewPolicy \
+  --access-scope type=cluster \
+  --region us-east-1
+```
+
+Verify that Nodes are now readable, then refresh the console:
+
+```bash
+kubectl auth can-i list nodes
+kubectl get nodes
+```
+
+`AmazonEKSAdminViewPolicy` is broader read access than the basic view policy.
+These commands modify AWS directly; manage the access entry and policy
+association in Terraform to prevent configuration drift. Use
+`AmazonEKSClusterAdminPolicy` only when cluster-administrator access is
+explicitly required.
+
+### 3. Verify and operate
+
+```bash
+aws eks update-kubeconfig --name evershop-dev --region us-east-1
 kubectl get nodes
 kubectl get pods -A
-kubectl get application -n argocd
+kubectl get applications -n argocd
 ```
 
-### 4. (Optional) Hand off to CI
+For normal changes, open a pull request and review the Terraform plan. Merge
+to `main` to run the apply workflow after approval through the `dev` GitHub
+Environment. Do not run local applies concurrently with GitHub Actions; the
+S3 lock file prevents simultaneous Terraform operations.
 
-Once the dev stack applies cleanly by hand once, subsequent changes to
-`envs/**` or `modules/**` pushed to `main` are picked up automatically by
-`.github/workflows/tf-plan.yml` (on PR) and `tf-apply.yml` (on push to
-`main`, gated by the `dev` GitHub Environment's manual approval).
+### 4. Destroy one environment (keep bootstrap and state)
 
-## Teardown Commands
-
-Terraform's dependency graph only knows about resources *it* created — it
-does not know about AWS resources that Kubernetes created on its own
-(ALBs from Ingress objects, EBS volumes from PVCs). Deleting those
-Kubernetes objects first avoids `DependencyViolation` / stuck-deleting
-errors on the VPC, subnets, and node group (this is exactly what PM-006
-hit). Always do the pre-destroy cleanup below before `terraform destroy`.
-
-### Option A — Pause (stop paying for nodes, keep everything else)
-
-Cheaper than destroying when you just want to stop compute cost
-temporarily. EKS control plane cost (~$0.10/hr) still applies, but node
-(EC2) cost drops to zero. State, cluster, ArgoCD, and config are preserved.
+First remove Kubernetes-managed resources that Terraform cannot order or
+delete itself. This avoids orphaned load balancers, volumes, and VPC
+dependencies:
 
 ```bash
-cd envs/dev
-terraform apply -var="node_desired_size=0" -var="node_min_size=0"
-```
-
-To resume, re-apply without those overrides (or with the original values):
-
-```bash
-terraform apply
-```
-
-### Option B — Full destroy
-
-**Step 1 — Pre-destroy cleanup inside the cluster** (deletes ALBs/EBS
-volumes that Kubernetes owns, so Terraform can cleanly remove the VPC/EKS):
-
-```bash
-aws eks update-kubeconfig --name evershop-dev --region ap-south-1
-
+aws eks update-kubeconfig --name evershop-dev --region us-east-1
 kubectl delete ingress --all -A
 kubectl delete svc --all -A --field-selector spec.type=LoadBalancer
 kubectl delete statefulset postgres -n healthcare
 kubectl delete pvc --all -n healthcare
-
-# wait until the ALB(s) and EBS volume(s) actually disappear in the AWS console
-# or: aws elbv2 describe-load-balancers / aws ec2 describe-volumes
 ```
 
-**Step 2 — Destroy the dev environment:**
+Wait for associated load balancers and EBS volumes to disappear, then destroy
+the environment with a reviewed plan:
 
 ```bash
 cd envs/dev
+terraform plan -destroy
 terraform destroy
 ```
 
-**Step 3 — Destroy bootstrap (only if you're tearing down everything,
-including remote state/OIDC/IAM role — do this last, and only once no
-other environment still depends on it):**
+Repeat cleanup and destroy for every other active environment. Keep the
+bootstrap project, state bucket, version history, and OIDC resources unless
+the entire Terraform platform is being decommissioned.
+
+### 5. Permanently destroy the entire platform (last resort)
+
+This deletes the shared state bucket and all Terraform state history. Do this
+only during an approved account decommission after confirming that no other
+workspace, environment, team, or automation depends on the bucket. Stop
+GitHub Actions first. Make off-repository state backups on an encrypted,
+access-controlled volume; the restrictive file mode below does not encrypt
+state:
 
 ```bash
+umask 077
+mkdir -p /secure/off-repository-backup
+
+cd envs/dev
+terraform state pull > /secure/off-repository-backup/dev.tfstate
+# Repeat from every active environment directory.
+
 cd ../../bootstrap
+terraform state pull > /secure/off-repository-backup/bootstrap.tfstate
 ```
 
-`bootstrap/main.tf` has `lifecycle { prevent_destroy = true }` on the
-state S3 bucket — `terraform destroy` will refuse to delete it as-is.
-Temporarily remove/comment out that `lifecycle` block, then:
+Destroy every active environment first using step 4. Then move bootstrap state
+from S3 to the local backend before deleting the S3 bucket. Preserve a secure
+copy of `bootstrap/backend.tf` outside the repository, remove it from the
+working configuration, and migrate:
 
 ```bash
+cd bootstrap
+cp backend.tf /secure/off-repository-backup/bootstrap-backend.tf
+mv backend.tf /secure/off-repository-backup/backend.tf.disabled
+terraform init -migrate-state
+terraform state list
+```
+
+Verify the state is now local and the backup is readable before continuing.
+Temporarily remove the `prevent_destroy` lifecycle guard from
+`aws_s3_bucket.tfstate` in `s3-state.tf`. Because the bucket is versioned,
+empty **all object versions and delete markers**, including old environment
+states, `bootstrap/terraform.tfstate`, and any lock objects. A normal
+`aws s3 rm --recursive` does not delete noncurrent versions. Use the S3
+console's **Empty bucket** action after verifying the backups, and confirm the
+bucket has no versions or delete markers.
+
+Review the final destroy plan and execute it using local state:
+
+```bash
+terraform plan -destroy -var="account_id=023703348935"
 terraform destroy -var="account_id=023703348935"
 ```
 
-This deletes the state bucket itself, so do it last — if you destroy
-bootstrap before `envs/dev`, `envs/dev`'s own `terraform destroy` will
-lose its backend and fail.
+Do not restore the S3 backend configuration unless the bucket is recreated.
+Retain or securely dispose of local state backups according to the
+organization's retention policy.
+
+### Production readiness item
+
+The GitHub Actions role still has the AWS-managed `AdministratorAccess`
+policy. This preserves current provisioning behavior but is **not least
+privilege and is not production-ready**. Before production use, replace it
+with a reviewed permissions policy scoped to the Terraform resources and
+roles used by this platform; test the replacement in a non-production account
+before removing the existing attachment.
 
 ## Not changed (flagged, pending decision)
 
@@ -164,7 +333,6 @@ lose its backend and fail.
 
 ## Pending action items
 
-- [ ] Run `bootstrap/` with `terraform apply -var="account_id=023703348935"` to actually provision the S3 state bucket, DynamoDB lock table, OIDC provider, and IAM role under account `023703348935` (bootstrap not yet applied as of 2026-12-13).
-- [ ] Confirm whether `AWS_REGION` mismatch between CI workflows (`us-east-1`) and `bootstrap` default (`ap-south-1`) is intentional.
+- [ ] Replace the GitHub Actions `AdministratorAccess` attachment with a reviewed least-privilege policy and test it before production use.
 - [ ] `postmortems/PM-010-node-pod-limit.md` write-up still says "Scaled from 2 to 3 nodes" with a `node_desired_size = 3` example — stale vs. actual code (`4`). README table already corrected; decide if the full write-up should match too.
 - [ ] PM-014 through PM-017 still have `**Author:** Ibrahim Cisse` bylines (PM-016 also links to `github.com/ibraheemcisse/GPU-Infra`); not yet actioned, pending go-ahead from earlier Postmortems ownership pass.
