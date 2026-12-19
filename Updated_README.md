@@ -125,8 +125,8 @@ cd ../envs/dev
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan
-terraform apply
+terraform plan -out=dev_tfplan
+terraform apply dev_tfplan
 ```
 
 Terraform provisions networking, EKS, the ALB controller, Argo CD, and

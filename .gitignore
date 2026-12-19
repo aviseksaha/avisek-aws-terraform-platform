@@ -10,3 +10,4 @@ Dockerfile
 Healthcare-api/
 evershop/
 .vscode/
+*.zip

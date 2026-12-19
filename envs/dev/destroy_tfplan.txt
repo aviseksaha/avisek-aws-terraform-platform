@@ -1,0 +1,1709 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform will perform the following actions:
+
+[1m  # module.alb_controller.aws_eks_pod_identity_association.alb_controller[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_pod_identity_association" "alb_controller" {
+      [31m-[0m[0m association_arn = "arn:aws:eks:us-east-1:023703348935:podidentityassociation/evershop-dev/a-m0pspg7z1wwal8fnn" [90m-> null[0m[0m
+      [31m-[0m[0m association_id  = "a-m0pspg7z1wwal8fnn" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name    = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id              = "a-m0pspg7z1wwal8fnn" [90m-> null[0m[0m
+      [31m-[0m[0m namespace       = "kube-system" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn        = "arn:aws:iam::023703348935:role/evershop-dev-alb-controller-role" [90m-> null[0m[0m
+      [31m-[0m[0m service_account = "aws-load-balancer-controller" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.alb_controller.aws_iam_policy.alb_controller[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_policy" "alb_controller" {
+      [31m-[0m[0m arn              = "arn:aws:iam::023703348935:policy/evershop-dev-alb-controller-policy" [90m-> null[0m[0m
+      [31m-[0m[0m attachment_count = 1 [90m-> null[0m[0m
+      [31m-[0m[0m id               = "arn:aws:iam::023703348935:policy/evershop-dev-alb-controller-policy" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "evershop-dev-alb-controller-policy" [90m-> null[0m[0m
+      [31m-[0m[0m path             = "/" [90m-> null[0m[0m
+      [31m-[0m[0m policy           = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "iam:CreateServiceLinkedRole",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m StringEquals = {
+                              [31m-[0m[0m "iam:AWSServiceName" = "elasticloadbalancing.amazonaws.com"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "ec2:DescribeAccountAttributes",
+                          [31m-[0m[0m "ec2:DescribeAddresses",
+                          [31m-[0m[0m "ec2:DescribeAvailabilityZones",
+                          [31m-[0m[0m "ec2:DescribeInternetGateways",
+                          [31m-[0m[0m "ec2:DescribeVpcs",
+                          [31m-[0m[0m "ec2:DescribeVpcPeeringConnections",
+                          [31m-[0m[0m "ec2:DescribeSubnets",
+                          [31m-[0m[0m "ec2:DescribeSecurityGroups",
+                          [31m-[0m[0m "ec2:DescribeInstances",
+                          [31m-[0m[0m "ec2:DescribeNetworkInterfaces",
+                          [31m-[0m[0m "ec2:DescribeTags",
+                          [31m-[0m[0m "ec2:GetCoipPoolUsage",
+                          [31m-[0m[0m "ec2:DescribeCoipPools",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeLoadBalancers",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeListeners",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeListenerCertificates",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeSSLPolicies",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeRules",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeTargetGroups",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeTargetGroupAttributes",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeTargetHealth",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeTags",
+                          [31m-[0m[0m "elasticloadbalancing:DescribeTrustStores",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "cognito-idp:DescribeUserPoolClient",
+                          [31m-[0m[0m "acm:ListCertificates",
+                          [31m-[0m[0m "acm:DescribeCertificate",
+                          [31m-[0m[0m "iam:ListServerCertificates",
+                          [31m-[0m[0m "iam:GetServerCertificate",
+                          [31m-[0m[0m "waf-regional:GetWebACL",
+                          [31m-[0m[0m "waf-regional:GetWebACLForResource",
+                          [31m-[0m[0m "waf-regional:AssociateWebACL",
+                          [31m-[0m[0m "waf-regional:DisassociateWebACL",
+                          [31m-[0m[0m "wafv2:GetWebACL",
+                          [31m-[0m[0m "wafv2:GetWebACLForResource",
+                          [31m-[0m[0m "wafv2:AssociateWebACL",
+                          [31m-[0m[0m "wafv2:DisassociateWebACL",
+                          [31m-[0m[0m "shield:GetSubscriptionState",
+                          [31m-[0m[0m "shield:DescribeProtection",
+                          [31m-[0m[0m "shield:CreateProtection",
+                          [31m-[0m[0m "shield:DeleteProtection",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "ec2:AuthorizeSecurityGroupIngress",
+                          [31m-[0m[0m "ec2:RevokeSecurityGroupIngress",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "ec2:CreateSecurityGroup",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "ec2:CreateTags",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null         = {
+                              [31m-[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                          [31m-[0m[0m StringEquals = {
+                              [31m-[0m[0m "ec2:CreateAction" = "CreateSecurityGroup"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "arn:aws:ec2:*:*:security-group/*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "ec2:CreateTags",
+                          [31m-[0m[0m "ec2:DeleteTags",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null = {
+                              [31m-[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster"  = "true"
+                              [31m-[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "arn:aws:ec2:*:*:security-group/*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "ec2:AuthorizeSecurityGroupIngress",
+                          [31m-[0m[0m "ec2:RevokeSecurityGroupIngress",
+                          [31m-[0m[0m "ec2:DeleteSecurityGroup",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null = {
+                              [31m-[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "elasticloadbalancing:CreateLoadBalancer",
+                          [31m-[0m[0m "elasticloadbalancing:CreateTargetGroup",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null = {
+                              [31m-[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "elasticloadbalancing:CreateListener",
+                          [31m-[0m[0m "elasticloadbalancing:DeleteListener",
+                          [31m-[0m[0m "elasticloadbalancing:CreateRule",
+                          [31m-[0m[0m "elasticloadbalancing:DeleteRule",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "elasticloadbalancing:AddTags",
+                          [31m-[0m[0m "elasticloadbalancing:RemoveTags",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null = {
+                              [31m-[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster"  = "true"
+                              [31m-[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = [
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*",
+                        ]
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "elasticloadbalancing:AddTags",
+                          [31m-[0m[0m "elasticloadbalancing:RemoveTags",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = [
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:listener/net/*/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:listener/app/*/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:listener-rule/net/*/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:listener-rule/app/*/*/*",
+                        ]
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "elasticloadbalancing:ModifyLoadBalancerAttributes",
+                          [31m-[0m[0m "elasticloadbalancing:SetIpAddressType",
+                          [31m-[0m[0m "elasticloadbalancing:SetSecurityGroups",
+                          [31m-[0m[0m "elasticloadbalancing:SetSubnets",
+                          [31m-[0m[0m "elasticloadbalancing:DeleteLoadBalancer",
+                          [31m-[0m[0m "elasticloadbalancing:ModifyTargetGroup",
+                          [31m-[0m[0m "elasticloadbalancing:ModifyTargetGroupAttributes",
+                          [31m-[0m[0m "elasticloadbalancing:DeleteTargetGroup",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null = {
+                              [31m-[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = "*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "elasticloadbalancing:AddTags",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m Null         = {
+                              [31m-[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
+                            }
+                          [31m-[0m[0m StringEquals = {
+                              [31m-[0m[0m "elasticloadbalancing:CreateAction" = [
+                                  [31m-[0m[0m "CreateTargetGroup",
+                                  [31m-[0m[0m "CreateLoadBalancer",
+                                ]
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Resource  = [
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*",
+                          [31m-[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*",
+                        ]
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "elasticloadbalancing:RegisterTargets",
+                          [31m-[0m[0m "elasticloadbalancing:DeregisterTargets",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*"
+                    },
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "elasticloadbalancing:SetWebAcl",
+                          [31m-[0m[0m "elasticloadbalancing:ModifyListener",
+                          [31m-[0m[0m "elasticloadbalancing:AddListenerCertificates",
+                          [31m-[0m[0m "elasticloadbalancing:RemoveListenerCertificates",
+                          [31m-[0m[0m "elasticloadbalancing:ModifyRule",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "*"
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m policy_id        = "ANPAQLBGUM3D6FJT5BEOG" [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all         = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.alb_controller.aws_iam_role.alb_controller[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "alb_controller" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-alb-controller-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "sts:TagSession",
+                          [31m-[0m[0m "sts:AssumeRole",
+                        ]
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "pods.eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T18:00:44Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-alb-controller-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::023703348935:policy/evershop-dev-alb-controller-policy",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-alb-controller-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3D54U2CL7TB" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.alb_controller.aws_iam_role_policy_attachment.alb_controller[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "alb_controller" {
+      [31m-[0m[0m id         = "evershop-dev-alb-controller-role-20261213180047718900000011" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::023703348935:policy/evershop-dev-alb-controller-policy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-alb-controller-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_access_entry.github_actions[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_access_entry" "github_actions" {
+      [31m-[0m[0m access_entry_arn  = "arn:aws:eks:us-east-1:023703348935:access-entry/evershop-dev/role/023703348935/github-actions-terraform-role/44d13848-38bf-9c3a-9916-c1073201e5c0" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name      = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m created_at        = "2026-12-13T18:00:44Z" [90m-> null[0m[0m
+      [31m-[0m[0m id                = "evershop-dev:arn:aws:iam::023703348935:role/github-actions-terraform-role" [90m-> null[0m[0m
+      [31m-[0m[0m kubernetes_groups = [] [90m-> null[0m[0m
+      [31m-[0m[0m modified_at       = "2026-12-13T18:00:44Z" [90m-> null[0m[0m
+      [31m-[0m[0m principal_arn     = "arn:aws:iam::023703348935:role/github-actions-terraform-role" [90m-> null[0m[0m
+      [31m-[0m[0m tags              = {} [90m-> null[0m[0m
+      [31m-[0m[0m tags_all          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m type              = "STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m user_name         = "arn:aws:sts::023703348935:assumed-role/github-actions-terraform-role/{{SessionName}}" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_access_policy_association.github_actions_admin[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_access_policy_association" "github_actions_admin" {
+      [31m-[0m[0m associated_at = "2026-12-13 18:00:44.499 +0000 UTC" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name  = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id            = "evershop-dev#arn:aws:iam::023703348935:role/github-actions-terraform-role#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" [90m-> null[0m[0m
+      [31m-[0m[0m modified_at   = "2026-12-13 18:00:44.499 +0000 UTC" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" [90m-> null[0m[0m
+      [31m-[0m[0m principal_arn = "arn:aws:iam::023703348935:role/github-actions-terraform-role" [90m-> null[0m[0m
+
+      [31m-[0m[0m access_scope {
+          [31m-[0m[0m namespaces = [] [90m-> null[0m[0m
+          [31m-[0m[0m type       = "cluster" [90m-> null[0m[0m
+        }
+    }
+
+[1m  # module.eks.aws_eks_addon.coredns[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_addon" "coredns" {
+      [31m-[0m[0m addon_name                  = "coredns" [90m-> null[0m[0m
+      [31m-[0m[0m addon_version               = "v1.14.7-eksbuild.42" [90m-> null[0m[0m
+      [31m-[0m[0m arn                         = "arn:aws:eks:us-east-1:023703348935:addon/evershop-dev/coredns/ded13849-28e1-a937-433c-bc00e8e68344" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name                = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m created_at                  = "2026-12-13T18:02:47Z" [90m-> null[0m[0m
+      [31m-[0m[0m id                          = "evershop-dev:coredns" [90m-> null[0m[0m
+      [31m-[0m[0m modified_at                 = "2026-12-13T18:02:59Z" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_create = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_update = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m tags                        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                    = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_addon.ebs_csi[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_addon" "ebs_csi" {
+      [31m-[0m[0m addon_name                  = "aws-ebs-csi-driver" [90m-> null[0m[0m
+      [31m-[0m[0m addon_version               = "v1.69.0-eksbuild.1" [90m-> null[0m[0m
+      [31m-[0m[0m arn                         = "arn:aws:eks:us-east-1:023703348935:addon/evershop-dev/aws-ebs-csi-driver/88d13849-28e2-c217-2db4-326a2f94bafb" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name                = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m created_at                  = "2026-12-13T18:02:47Z" [90m-> null[0m[0m
+      [31m-[0m[0m id                          = "evershop-dev:aws-ebs-csi-driver" [90m-> null[0m[0m
+      [31m-[0m[0m modified_at                 = "2026-12-13T19:10:17Z" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_create = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_update = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m service_account_role_arn    = "arn:aws:iam::023703348935:role/evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+      [31m-[0m[0m tags                        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                    = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_addon.kube_proxy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_addon" "kube_proxy" {
+      [31m-[0m[0m addon_name                  = "kube-proxy" [90m-> null[0m[0m
+      [31m-[0m[0m addon_version               = "v1.37.0-eksbuild.45" [90m-> null[0m[0m
+      [31m-[0m[0m arn                         = "arn:aws:eks:us-east-1:023703348935:addon/evershop-dev/kube-proxy/1cd13848-38fc-defc-38e7-d40ed37034ed" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name                = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m created_at                  = "2026-12-13T18:00:44Z" [90m-> null[0m[0m
+      [31m-[0m[0m id                          = "evershop-dev:kube-proxy" [90m-> null[0m[0m
+      [31m-[0m[0m modified_at                 = "2026-12-13T18:00:50Z" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_create = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_update = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m tags                        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                    = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_addon.vpc_cni[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_addon" "vpc_cni" {
+      [31m-[0m[0m addon_name                  = "vpc-cni" [90m-> null[0m[0m
+      [31m-[0m[0m addon_version               = "v1.23.3-eksbuild.2" [90m-> null[0m[0m
+      [31m-[0m[0m arn                         = "arn:aws:eks:us-east-1:023703348935:addon/evershop-dev/vpc-cni/20d13848-38ba-2d38-7eb9-7e55b98800ee" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name                = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m created_at                  = "2026-12-13T18:00:44Z" [90m-> null[0m[0m
+      [31m-[0m[0m id                          = "evershop-dev:vpc-cni" [90m-> null[0m[0m
+      [31m-[0m[0m modified_at                 = "2026-12-13T18:00:50Z" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_create = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m resolve_conflicts_on_update = "OVERWRITE" [90m-> null[0m[0m
+      [31m-[0m[0m tags                        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                    = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_cluster.this[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_cluster" "this" {
+      [31m-[0m[0m arn                           = "arn:aws:eks:us-east-1:023703348935:cluster/evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m bootstrap_self_managed_addons = true [90m-> null[0m[0m
+      [31m-[0m[0m certificate_authority         = [
+          [31m-[0m[0m {
+              [31m-[0m[0m data = "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQU5JaEQ4Y3prQ2E4YXBMOWs3NzUzYzB3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFeQpNVE14TnpVd016RmFGdzB6TVRFeU1USXhOelV3TXpGYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFDNm9vZE4xU3hCRnRzc0QyL1RQNXlPNk5ESFRrakxSMXNGRWYxVEdPdFB5VEN2alR0K0xaYjIyNCtRVm1tMgo1UXNHcEMxdkFILzNsa1I4Q2JpREN1T0pvUFNDVSt1dVlEOWZiNDNMaUliOEc3RW9mVkhlWC8rTjJhR0pwenZoClpuYTF4Q1pDeUtWWFBKSVBRZzZEa1hxOVJVdU9QN0pKUTdtaEFkam9odHVMYXJxWnJYdHQ3bDBXNWIwK0pkdkQKTGxQZFNtZ1NrSExjS0tVMmRXSGZOWXUxV1BoSGxnWFFkTGZxWk1kSG5lcUtha0tsU1h2MlM4WXdEdUNYeFcrRAo5bmxLVzJocjMrUFViNUVxTXg5bDVDcTRORERidnI2UkdYZ1ovMkQ5MUMyUyswY1JSUWN2TU9SMW5tUGZzczJSCnZ2U3N3dXdpdEN5OThsbHA0aGo1QWpOWkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUUx0a0c3ejZDR3pzR1BWT09tNyt4b3EvR0k3akFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFLOStoSGxiTHJTM0tPCnNaZHowUzYvcG1yTEFKTEpVeDZzQSt3UmlOZzlzbGpnV1hTdjAralVWWWFBbEY1K1VkUzV4TmNuZFVXaTdjaVYKVnpUWHp3cGxjYzV0OU5RTCsxL24xV1hVRk8zNCtodEZkVWNRaFo2Z3BGTk9CNUJTcHRRTjRjNUdRV1RVUTZiMApmVURoVUhIS2svK216SUtiNUhBdGZoZERjQmxaQkYvS2NQZWlwd3hSTXRVTU5WUDkzTXg4WU02N3luM0p2N0llCmtXcmpqb050K3JsWEVXc2RMOU0wSVJWWmJOTldnNWUxZjBKdnM3TGVFTVNyaUZKbXRiODBKb2ZvN3Qyd1ViTlQKdnJJU2IzSUxYSERXSGNtZC91TURlbzBTcG5zSjF1QkgzL1dFKzlSVWNNd09SZVZ4aEd2VnQ3OWNabkw0eUpsVgp6V0pNLzQ4KwotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg=="
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m created_at                    = "2026-12-13T17:50:20Z" [90m-> null[0m[0m
+      [31m-[0m[0m enabled_cluster_log_types     = [
+          [31m-[0m[0m "api",
+          [31m-[0m[0m "audit",
+          [31m-[0m[0m "authenticator",
+          [31m-[0m[0m "controllerManager",
+          [31m-[0m[0m "scheduler",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m endpoint                      = "https://4D876A875EA7EA99D606C1F62D62F0AD.gr7.us-east-1.eks.amazonaws.com" [90m-> null[0m[0m
+      [31m-[0m[0m id                            = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m identity                      = [
+          [31m-[0m[0m {
+              [31m-[0m[0m oidc = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m issuer = "https://oidc.eks.us-east-1.amazonaws.com/id/4D876A875EA7EA99D606C1F62D62F0AD"
+                    },
+                ]
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m name                          = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m platform_version              = "eks.9" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn                      = "arn:aws:iam::023703348935:role/evershop-dev-cluster-role" [90m-> null[0m[0m
+      [31m-[0m[0m status                        = "ACTIVE" [90m-> null[0m[0m
+      [31m-[0m[0m tags                          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                      = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m version                       = "1.37" [90m-> null[0m[0m
+
+      [31m-[0m[0m access_config {
+          [31m-[0m[0m authentication_mode                         = "API_AND_CONFIG_MAP" [90m-> null[0m[0m
+          [31m-[0m[0m bootstrap_cluster_creator_admin_permissions = false [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m kubernetes_network_config {
+          [31m-[0m[0m ip_family         = "ipv4" [90m-> null[0m[0m
+          [31m-[0m[0m service_ipv4_cidr = "172.20.0.0/16" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+
+          [31m-[0m[0m elastic_load_balancing {
+              [31m-[0m[0m enabled = false [90m-> null[0m[0m
+            }
+        }
+
+      [31m-[0m[0m upgrade_policy {
+          [31m-[0m[0m support_type = "EXTENDED" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m vpc_config {
+          [31m-[0m[0m cluster_security_group_id = "sg-0c72b925bb7bc810e" [90m-> null[0m[0m
+          [31m-[0m[0m endpoint_private_access   = true [90m-> null[0m[0m
+          [31m-[0m[0m endpoint_public_access    = true [90m-> null[0m[0m
+          [31m-[0m[0m public_access_cidrs       = [
+              [31m-[0m[0m "0.0.0.0/0",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m security_group_ids        = [] [90m-> null[0m[0m
+          [31m-[0m[0m subnet_ids                = [
+              [31m-[0m[0m "subnet-003608a522a98222f",
+              [31m-[0m[0m "subnet-00650136adb6dddb6",
+              [31m-[0m[0m "subnet-0720f118df1f71853",
+              [31m-[0m[0m "subnet-0f13541e6bbde1fb6",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m vpc_id                    = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+        }
+    }
+
+[1m  # module.eks.aws_eks_node_group.general[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_node_group" "general" {
+      [31m-[0m[0m ami_type               = "AL2023_x86_64_STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m arn                    = "arn:aws:eks:us-east-1:023703348935:nodegroup/evershop-dev/general/ead13848-3917-6b08-6d64-2fbda1e55205" [90m-> null[0m[0m
+      [31m-[0m[0m capacity_type          = "ON_DEMAND" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name           = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m disk_size              = 20 [90m-> null[0m[0m
+      [31m-[0m[0m id                     = "evershop-dev:general" [90m-> null[0m[0m
+      [31m-[0m[0m instance_types         = [
+          [31m-[0m[0m "t3.small",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m labels                 = {
+          [31m-[0m[0m "environment" = "dev"
+          [31m-[0m[0m "role"        = "general"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m node_group_name        = "general" [90m-> null[0m[0m
+      [31m-[0m[0m node_role_arn          = "arn:aws:iam::023703348935:role/evershop-dev-node-role" [90m-> null[0m[0m
+      [31m-[0m[0m release_version        = "1.37.3-20261210" [90m-> null[0m[0m
+      [31m-[0m[0m resources              = [
+          [31m-[0m[0m {
+              [31m-[0m[0m autoscaling_groups              = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m name = "eks-general-ead13848-3917-6b08-6d64-2fbda1e55205"
+                    },
+                ]
+                [90m# (1 unchanged attribute hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m status                 = "ACTIVE" [90m-> null[0m[0m
+      [31m-[0m[0m subnet_ids             = [
+          [31m-[0m[0m "subnet-00650136adb6dddb6",
+          [31m-[0m[0m "subnet-0720f118df1f71853",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m tags                   = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-general"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all               = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-general"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m version                = "1.37" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+
+      [31m-[0m[0m scaling_config {
+          [31m-[0m[0m desired_size = 4 [90m-> null[0m[0m
+          [31m-[0m[0m max_size     = 4 [90m-> null[0m[0m
+          [31m-[0m[0m min_size     = 1 [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m update_config {
+          [31m-[0m[0m max_unavailable            = 1 [90m-> null[0m[0m
+          [31m-[0m[0m max_unavailable_percentage = 0 [90m-> null[0m[0m
+        }
+    }
+
+[1m  # module.eks.aws_eks_pod_identity_association.ebs_csi[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_pod_identity_association" "ebs_csi" {
+      [31m-[0m[0m association_arn = "arn:aws:eks:us-east-1:023703348935:podidentityassociation/evershop-dev/a-c2ca6n0aj3zv8ciu9" [90m-> null[0m[0m
+      [31m-[0m[0m association_id  = "a-c2ca6n0aj3zv8ciu9" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name    = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id              = "a-c2ca6n0aj3zv8ciu9" [90m-> null[0m[0m
+      [31m-[0m[0m namespace       = "kube-system" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn        = "arn:aws:iam::023703348935:role/evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+      [31m-[0m[0m service_account = "ebs-csi-controller-sa" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_eks_pod_identity_association.ecr_pull[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_pod_identity_association" "ecr_pull" {
+      [31m-[0m[0m association_arn = "arn:aws:eks:us-east-1:023703348935:podidentityassociation/evershop-dev/a-uuydd2vo5iulehwdb" [90m-> null[0m[0m
+      [31m-[0m[0m association_id  = "a-uuydd2vo5iulehwdb" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name    = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id              = "a-uuydd2vo5iulehwdb" [90m-> null[0m[0m
+      [31m-[0m[0m namespace       = "healthcare" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn        = "arn:aws:iam::023703348935:role/evershop-dev-ecr-pull-role" [90m-> null[0m[0m
+      [31m-[0m[0m service_account = "healthcare-sa" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_openid_connect_provider.eks[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_openid_connect_provider" "eks" {
+      [31m-[0m[0m arn             = "arn:aws:iam::023703348935:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/4D876A875EA7EA99D606C1F62D62F0AD" [90m-> null[0m[0m
+      [31m-[0m[0m client_id_list  = [
+          [31m-[0m[0m "sts.amazonaws.com",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m id              = "arn:aws:iam::023703348935:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/4D876A875EA7EA99D606C1F62D62F0AD" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-oidc"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-oidc"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m thumbprint_list = [
+          [31m-[0m[0m "06b25927c42a721631c1efd9431e648fa62e1e39",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m url             = "oidc.eks.us-east-1.amazonaws.com/id/4D876A875EA7EA99D606C1F62D62F0AD" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role.cluster[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "cluster" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-cluster-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = "sts:AssumeRole"
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T17:49:49Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-cluster-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-cluster-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3DQ7HP54FRV" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role.ebs_csi[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "ebs_csi" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "sts:TagSession",
+                          [31m-[0m[0m "sts:AssumeRole",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m ArnLike = {
+                              [31m-[0m[0m "aws:SourceArn" = "arn:aws:eks:us-east-1:023703348935:cluster/evershop-dev"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "pods.eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T18:00:46Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3D2LJTJH3DS" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role.ecr_pull[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "ecr_pull" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-ecr-pull-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "sts:TagSession",
+                          [31m-[0m[0m "sts:AssumeRole",
+                        ]
+                      [31m-[0m[0m Condition = {
+                          [31m-[0m[0m ArnLike = {
+                              [31m-[0m[0m "aws:SourceArn" = "arn:aws:eks:us-east-1:023703348935:cluster/evershop-dev"
+                            }
+                        }
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "pods.eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T18:00:47Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-ecr-pull-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-ecr-pull-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3DTVPLWVJ75" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role.node[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "node" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-node-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = "sts:AssumeRole"
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "ec2.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T17:49:49Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-node-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
+          [31m-[0m[0m "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-node-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3DUPIGFJDOF" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.cluster_policy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "cluster_policy" {
+      [31m-[0m[0m id         = "evershop-dev-cluster-role-20261213174951700100000005" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-cluster-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.ebs_csi[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "ebs_csi" {
+      [31m-[0m[0m id         = "evershop-dev-ebs-csi-role-20261213180048329800000016" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-ebs-csi-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.ecr_pull[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "ecr_pull" {
+      [31m-[0m[0m id         = "evershop-dev-ecr-pull-role-20261213180048385700000017" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-ecr-pull-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.node_cni_policy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "node_cni_policy" {
+      [31m-[0m[0m id         = "evershop-dev-node-role-20261213174950599400000004" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-node-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.node_ecr_policy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "node_ecr_policy" {
+      [31m-[0m[0m id         = "evershop-dev-node-role-20261213174950262600000001" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-node-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.node_ssm_policy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "node_ssm_policy" {
+      [31m-[0m[0m id         = "evershop-dev-node-role-20261213174950592800000003" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-node-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.eks.aws_iam_role_policy_attachment.node_worker_policy[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "node_worker_policy" {
+      [31m-[0m[0m id         = "evershop-dev-node-role-20261213174950292000000002" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-node-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_eip.nat[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eip" "nat" {
+      [31m-[0m[0m allocation_id            = "eipalloc-0c2384b6c93df3625" [90m-> null[0m[0m
+      [31m-[0m[0m arn                      = "arn:aws:ec2:us-east-1:023703348935:elastic-ip/eipalloc-0c2384b6c93df3625" [90m-> null[0m[0m
+      [31m-[0m[0m association_id           = "eipassoc-0514f7667f4793b17" [90m-> null[0m[0m
+      [31m-[0m[0m domain                   = "vpc" [90m-> null[0m[0m
+      [31m-[0m[0m id                       = "eipalloc-0c2384b6c93df3625" [90m-> null[0m[0m
+      [31m-[0m[0m network_border_group     = "us-east-1" [90m-> null[0m[0m
+      [31m-[0m[0m network_interface        = "eni-03e567b110a4c7747" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns              = "ip-10-0-1-16.ec2.internal" [90m-> null[0m[0m
+      [31m-[0m[0m private_ip               = "10.0.1.16" [90m-> null[0m[0m
+      [31m-[0m[0m public_dns               = "ec2-54-159-101-167.compute-1.amazonaws.com" [90m-> null[0m[0m
+      [31m-[0m[0m public_ip                = "54.159.101.167" [90m-> null[0m[0m
+      [31m-[0m[0m public_ipv4_pool         = "amazon" [90m-> null[0m[0m
+      [31m-[0m[0m tags                     = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1a"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                 = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1a"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc                      = true [90m-> null[0m[0m
+        [90m# (5 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_eip.nat[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eip" "nat" {
+      [31m-[0m[0m allocation_id            = "eipalloc-09d4f01195a0415e9" [90m-> null[0m[0m
+      [31m-[0m[0m arn                      = "arn:aws:ec2:us-east-1:023703348935:elastic-ip/eipalloc-09d4f01195a0415e9" [90m-> null[0m[0m
+      [31m-[0m[0m association_id           = "eipassoc-0012d822d18f95e74" [90m-> null[0m[0m
+      [31m-[0m[0m domain                   = "vpc" [90m-> null[0m[0m
+      [31m-[0m[0m id                       = "eipalloc-09d4f01195a0415e9" [90m-> null[0m[0m
+      [31m-[0m[0m network_border_group     = "us-east-1" [90m-> null[0m[0m
+      [31m-[0m[0m network_interface        = "eni-0ffc5157a31a5c59a" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns              = "ip-10-0-2-226.ec2.internal" [90m-> null[0m[0m
+      [31m-[0m[0m private_ip               = "10.0.2.226" [90m-> null[0m[0m
+      [31m-[0m[0m public_dns               = "ec2-54-158-77-1.compute-1.amazonaws.com" [90m-> null[0m[0m
+      [31m-[0m[0m public_ip                = "54.158.77.1" [90m-> null[0m[0m
+      [31m-[0m[0m public_ipv4_pool         = "amazon" [90m-> null[0m[0m
+      [31m-[0m[0m tags                     = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1b"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                 = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1b"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc                      = true [90m-> null[0m[0m
+        [90m# (5 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_internet_gateway.this[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_internet_gateway" "this" {
+      [31m-[0m[0m arn      = "arn:aws:ec2:us-east-1:023703348935:internet-gateway/igw-0806116dd2e07dbf6" [90m-> null[0m[0m
+      [31m-[0m[0m id       = "igw-0806116dd2e07dbf6" [90m-> null[0m[0m
+      [31m-[0m[0m owner_id = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m tags     = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-igw"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-igw"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id   = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_nat_gateway.this[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_nat_gateway" "this" {
+      [31m-[0m[0m allocation_id                      = "eipalloc-0c2384b6c93df3625" [90m-> null[0m[0m
+      [31m-[0m[0m association_id                     = "eipassoc-0514f7667f4793b17" [90m-> null[0m[0m
+      [31m-[0m[0m connectivity_type                  = "public" [90m-> null[0m[0m
+      [31m-[0m[0m id                                 = "nat-0429152c53e12be9b" [90m-> null[0m[0m
+      [31m-[0m[0m network_interface_id               = "eni-03e567b110a4c7747" [90m-> null[0m[0m
+      [31m-[0m[0m private_ip                         = "10.0.1.16" [90m-> null[0m[0m
+      [31m-[0m[0m public_ip                          = "54.159.101.167" [90m-> null[0m[0m
+      [31m-[0m[0m secondary_allocation_ids           = [] [90m-> null[0m[0m
+      [31m-[0m[0m secondary_private_ip_address_count = 0 [90m-> null[0m[0m
+      [31m-[0m[0m secondary_private_ip_addresses     = [] [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id                          = "subnet-0f13541e6bbde1fb6" [90m-> null[0m[0m
+      [31m-[0m[0m tags                               = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-us-east-1a"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                           = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-us-east-1a"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_nat_gateway.this[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_nat_gateway" "this" {
+      [31m-[0m[0m allocation_id                      = "eipalloc-09d4f01195a0415e9" [90m-> null[0m[0m
+      [31m-[0m[0m association_id                     = "eipassoc-0012d822d18f95e74" [90m-> null[0m[0m
+      [31m-[0m[0m connectivity_type                  = "public" [90m-> null[0m[0m
+      [31m-[0m[0m id                                 = "nat-01209ccd5520e707d" [90m-> null[0m[0m
+      [31m-[0m[0m network_interface_id               = "eni-0ffc5157a31a5c59a" [90m-> null[0m[0m
+      [31m-[0m[0m private_ip                         = "10.0.2.226" [90m-> null[0m[0m
+      [31m-[0m[0m public_ip                          = "54.158.77.1" [90m-> null[0m[0m
+      [31m-[0m[0m secondary_allocation_ids           = [] [90m-> null[0m[0m
+      [31m-[0m[0m secondary_private_ip_address_count = 0 [90m-> null[0m[0m
+      [31m-[0m[0m secondary_private_ip_addresses     = [] [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id                          = "subnet-003608a522a98222f" [90m-> null[0m[0m
+      [31m-[0m[0m tags                               = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-us-east-1b"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                           = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-nat-us-east-1b"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table.private[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table" "private" {
+      [31m-[0m[0m arn              = "arn:aws:ec2:us-east-1:023703348935:route-table/rtb-0b9fc1f8c4399edf3" [90m-> null[0m[0m
+      [31m-[0m[0m id               = "rtb-0b9fc1f8c4399edf3" [90m-> null[0m[0m
+      [31m-[0m[0m owner_id         = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m propagating_vgws = [] [90m-> null[0m[0m
+      [31m-[0m[0m route            = [
+          [31m-[0m[0m {
+              [31m-[0m[0m cidr_block                 = "0.0.0.0/0"
+              [31m-[0m[0m nat_gateway_id             = "nat-0429152c53e12be9b"
+                [90m# (11 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1a"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all         = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1a"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id           = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table.private[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table" "private" {
+      [31m-[0m[0m arn              = "arn:aws:ec2:us-east-1:023703348935:route-table/rtb-0ce1a873e9b3a9404" [90m-> null[0m[0m
+      [31m-[0m[0m id               = "rtb-0ce1a873e9b3a9404" [90m-> null[0m[0m
+      [31m-[0m[0m owner_id         = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m propagating_vgws = [] [90m-> null[0m[0m
+      [31m-[0m[0m route            = [
+          [31m-[0m[0m {
+              [31m-[0m[0m cidr_block                 = "0.0.0.0/0"
+              [31m-[0m[0m nat_gateway_id             = "nat-01209ccd5520e707d"
+                [90m# (11 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1b"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all         = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1b"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id           = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table.public[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table" "public" {
+      [31m-[0m[0m arn              = "arn:aws:ec2:us-east-1:023703348935:route-table/rtb-052b16d040fa9f9fb" [90m-> null[0m[0m
+      [31m-[0m[0m id               = "rtb-052b16d040fa9f9fb" [90m-> null[0m[0m
+      [31m-[0m[0m owner_id         = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m propagating_vgws = [] [90m-> null[0m[0m
+      [31m-[0m[0m route            = [
+          [31m-[0m[0m {
+              [31m-[0m[0m cidr_block                 = "0.0.0.0/0"
+              [31m-[0m[0m gateway_id                 = "igw-0806116dd2e07dbf6"
+                [90m# (11 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-public-rt"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all         = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-public-rt"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id           = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table_association.private[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table_association" "private" {
+      [31m-[0m[0m id             = "rtbassoc-08f0a297616f2dd16" [90m-> null[0m[0m
+      [31m-[0m[0m route_table_id = "rtb-0b9fc1f8c4399edf3" [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id      = "subnet-00650136adb6dddb6" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table_association.private[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table_association" "private" {
+      [31m-[0m[0m id             = "rtbassoc-0146cb9607498a606" [90m-> null[0m[0m
+      [31m-[0m[0m route_table_id = "rtb-0ce1a873e9b3a9404" [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id      = "subnet-0720f118df1f71853" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table_association.public[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table_association" "public" {
+      [31m-[0m[0m id             = "rtbassoc-083d487412d414704" [90m-> null[0m[0m
+      [31m-[0m[0m route_table_id = "rtb-052b16d040fa9f9fb" [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id      = "subnet-0f13541e6bbde1fb6" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_route_table_association.public[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_route_table_association" "public" {
+      [31m-[0m[0m id             = "rtbassoc-06f36731877dfa341" [90m-> null[0m[0m
+      [31m-[0m[0m route_table_id = "rtb-052b16d040fa9f9fb" [90m-> null[0m[0m
+      [31m-[0m[0m subnet_id      = "subnet-003608a522a98222f" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_subnet.private[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_subnet" "private" {
+      [31m-[0m[0m arn                                            = "arn:aws:ec2:us-east-1:023703348935:subnet/subnet-00650136adb6dddb6" [90m-> null[0m[0m
+      [31m-[0m[0m assign_ipv6_address_on_creation                = false [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone                              = "us-east-1a" [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone_id                           = "use1-az1" [90m-> null[0m[0m
+      [31m-[0m[0m cidr_block                                     = "10.0.10.0/24" [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns64                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_lni_at_device_index                     = 0 [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_a_record_on_launch    = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false [90m-> null[0m[0m
+      [31m-[0m[0m id                                             = "subnet-00650136adb6dddb6" [90m-> null[0m[0m
+      [31m-[0m[0m ipv6_native                                    = false [90m-> null[0m[0m
+      [31m-[0m[0m map_customer_owned_ip_on_launch                = false [90m-> null[0m[0m
+      [31m-[0m[0m map_public_ip_on_launch                        = false [90m-> null[0m[0m
+      [31m-[0m[0m owner_id                                       = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns_hostname_type_on_launch            = "ip-name" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                           = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-private-us-east-1a"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/internal-elb"    = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                                       = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-private-us-east-1a"
+          [31m-[0m[0m "Project"                            = "aws-terraform-platform"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/internal-elb"    = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id                                         = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_subnet.private[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_subnet" "private" {
+      [31m-[0m[0m arn                                            = "arn:aws:ec2:us-east-1:023703348935:subnet/subnet-0720f118df1f71853" [90m-> null[0m[0m
+      [31m-[0m[0m assign_ipv6_address_on_creation                = false [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone                              = "us-east-1b" [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone_id                           = "use1-az2" [90m-> null[0m[0m
+      [31m-[0m[0m cidr_block                                     = "10.0.11.0/24" [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns64                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_lni_at_device_index                     = 0 [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_a_record_on_launch    = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false [90m-> null[0m[0m
+      [31m-[0m[0m id                                             = "subnet-0720f118df1f71853" [90m-> null[0m[0m
+      [31m-[0m[0m ipv6_native                                    = false [90m-> null[0m[0m
+      [31m-[0m[0m map_customer_owned_ip_on_launch                = false [90m-> null[0m[0m
+      [31m-[0m[0m map_public_ip_on_launch                        = false [90m-> null[0m[0m
+      [31m-[0m[0m owner_id                                       = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns_hostname_type_on_launch            = "ip-name" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                           = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-private-us-east-1b"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/internal-elb"    = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                                       = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-private-us-east-1b"
+          [31m-[0m[0m "Project"                            = "aws-terraform-platform"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/internal-elb"    = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id                                         = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_subnet.public[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_subnet" "public" {
+      [31m-[0m[0m arn                                            = "arn:aws:ec2:us-east-1:023703348935:subnet/subnet-0f13541e6bbde1fb6" [90m-> null[0m[0m
+      [31m-[0m[0m assign_ipv6_address_on_creation                = false [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone                              = "us-east-1a" [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone_id                           = "use1-az1" [90m-> null[0m[0m
+      [31m-[0m[0m cidr_block                                     = "10.0.1.0/24" [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns64                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_lni_at_device_index                     = 0 [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_a_record_on_launch    = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false [90m-> null[0m[0m
+      [31m-[0m[0m id                                             = "subnet-0f13541e6bbde1fb6" [90m-> null[0m[0m
+      [31m-[0m[0m ipv6_native                                    = false [90m-> null[0m[0m
+      [31m-[0m[0m map_customer_owned_ip_on_launch                = false [90m-> null[0m[0m
+      [31m-[0m[0m map_public_ip_on_launch                        = true [90m-> null[0m[0m
+      [31m-[0m[0m owner_id                                       = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns_hostname_type_on_launch            = "ip-name" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                           = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-public-us-east-1a"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/elb"             = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                                       = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-public-us-east-1a"
+          [31m-[0m[0m "Project"                            = "aws-terraform-platform"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/elb"             = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id                                         = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_subnet.public[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_subnet" "public" {
+      [31m-[0m[0m arn                                            = "arn:aws:ec2:us-east-1:023703348935:subnet/subnet-003608a522a98222f" [90m-> null[0m[0m
+      [31m-[0m[0m assign_ipv6_address_on_creation                = false [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone                              = "us-east-1b" [90m-> null[0m[0m
+      [31m-[0m[0m availability_zone_id                           = "use1-az2" [90m-> null[0m[0m
+      [31m-[0m[0m cidr_block                                     = "10.0.2.0/24" [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns64                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_lni_at_device_index                     = 0 [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_a_record_on_launch    = false [90m-> null[0m[0m
+      [31m-[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false [90m-> null[0m[0m
+      [31m-[0m[0m id                                             = "subnet-003608a522a98222f" [90m-> null[0m[0m
+      [31m-[0m[0m ipv6_native                                    = false [90m-> null[0m[0m
+      [31m-[0m[0m map_customer_owned_ip_on_launch                = false [90m-> null[0m[0m
+      [31m-[0m[0m map_public_ip_on_launch                        = true [90m-> null[0m[0m
+      [31m-[0m[0m owner_id                                       = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m private_dns_hostname_type_on_launch            = "ip-name" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                           = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-public-us-east-1b"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/elb"             = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                                       = {
+          [31m-[0m[0m "Environment"                        = "dev"
+          [31m-[0m[0m "ManagedBy"                          = "terraform"
+          [31m-[0m[0m "Name"                               = "evershop-dev-public-us-east-1b"
+          [31m-[0m[0m "Project"                            = "aws-terraform-platform"
+          [31m-[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
+          [31m-[0m[0m "kubernetes.io/role/elb"             = "1"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m vpc_id                                         = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.networking.aws_vpc.this[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_vpc" "this" {
+      [31m-[0m[0m arn                                  = "arn:aws:ec2:us-east-1:023703348935:vpc/vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+      [31m-[0m[0m assign_generated_ipv6_cidr_block     = false [90m-> null[0m[0m
+      [31m-[0m[0m cidr_block                           = "10.0.0.0/16" [90m-> null[0m[0m
+      [31m-[0m[0m default_network_acl_id               = "acl-00aa5c3945f118266" [90m-> null[0m[0m
+      [31m-[0m[0m default_route_table_id               = "rtb-072695a4727f14377" [90m-> null[0m[0m
+      [31m-[0m[0m default_security_group_id            = "sg-0311124d281c8feb5" [90m-> null[0m[0m
+      [31m-[0m[0m dhcp_options_id                      = "dopt-0b833a4d1186c9dd4" [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns_hostnames                 = true [90m-> null[0m[0m
+      [31m-[0m[0m enable_dns_support                   = true [90m-> null[0m[0m
+      [31m-[0m[0m enable_network_address_usage_metrics = false [90m-> null[0m[0m
+      [31m-[0m[0m id                                   = "vpc-0eb2bee5fd974c7d5" [90m-> null[0m[0m
+      [31m-[0m[0m instance_tenancy                     = "default" [90m-> null[0m[0m
+      [31m-[0m[0m ipv6_netmask_length                  = 0 [90m-> null[0m[0m
+      [31m-[0m[0m main_route_table_id                  = "rtb-072695a4727f14377" [90m-> null[0m[0m
+      [31m-[0m[0m owner_id                             = "023703348935" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                 = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-vpc"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                             = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Name"        = "evershop-dev-vpc"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_log_group.application[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_log_group" "application" {
+      [31m-[0m[0m arn               = "arn:aws:logs:us-east-1:023703348935:log-group:/aws/containerinsights/evershop-dev/application" [90m-> null[0m[0m
+      [31m-[0m[0m id                = "/aws/containerinsights/evershop-dev/application" [90m-> null[0m[0m
+      [31m-[0m[0m log_group_class   = "STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m name              = "/aws/containerinsights/evershop-dev/application" [90m-> null[0m[0m
+      [31m-[0m[0m retention_in_days = 7 [90m-> null[0m[0m
+      [31m-[0m[0m skip_destroy      = false [90m-> null[0m[0m
+      [31m-[0m[0m tags              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_log_group.dataplane[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_log_group" "dataplane" {
+      [31m-[0m[0m arn               = "arn:aws:logs:us-east-1:023703348935:log-group:/aws/containerinsights/evershop-dev/dataplane" [90m-> null[0m[0m
+      [31m-[0m[0m id                = "/aws/containerinsights/evershop-dev/dataplane" [90m-> null[0m[0m
+      [31m-[0m[0m log_group_class   = "STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m name              = "/aws/containerinsights/evershop-dev/dataplane" [90m-> null[0m[0m
+      [31m-[0m[0m retention_in_days = 7 [90m-> null[0m[0m
+      [31m-[0m[0m skip_destroy      = false [90m-> null[0m[0m
+      [31m-[0m[0m tags              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_log_group.host[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_log_group" "host" {
+      [31m-[0m[0m arn               = "arn:aws:logs:us-east-1:023703348935:log-group:/aws/containerinsights/evershop-dev/host" [90m-> null[0m[0m
+      [31m-[0m[0m id                = "/aws/containerinsights/evershop-dev/host" [90m-> null[0m[0m
+      [31m-[0m[0m log_group_class   = "STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m name              = "/aws/containerinsights/evershop-dev/host" [90m-> null[0m[0m
+      [31m-[0m[0m retention_in_days = 7 [90m-> null[0m[0m
+      [31m-[0m[0m skip_destroy      = false [90m-> null[0m[0m
+      [31m-[0m[0m tags              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_log_group.performance[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_log_group" "performance" {
+      [31m-[0m[0m arn               = "arn:aws:logs:us-east-1:023703348935:log-group:/aws/containerinsights/evershop-dev/performance" [90m-> null[0m[0m
+      [31m-[0m[0m id                = "/aws/containerinsights/evershop-dev/performance" [90m-> null[0m[0m
+      [31m-[0m[0m log_group_class   = "STANDARD" [90m-> null[0m[0m
+      [31m-[0m[0m name              = "/aws/containerinsights/evershop-dev/performance" [90m-> null[0m[0m
+      [31m-[0m[0m retention_in_days = 7 [90m-> null[0m[0m
+      [31m-[0m[0m skip_destroy      = false [90m-> null[0m[0m
+      [31m-[0m[0m tags              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all          = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_metric_alarm.node_cpu_high[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_metric_alarm" "node_cpu_high" {
+      [31m-[0m[0m actions_enabled                       = true [90m-> null[0m[0m
+      [31m-[0m[0m alarm_actions                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m alarm_description                     = "Node CPU above 80%" [90m-> null[0m[0m
+      [31m-[0m[0m alarm_name                            = "evershop-dev-node-cpu-high" [90m-> null[0m[0m
+      [31m-[0m[0m arn                                   = "arn:aws:cloudwatch:us-east-1:023703348935:alarm:evershop-dev-node-cpu-high" [90m-> null[0m[0m
+      [31m-[0m[0m comparison_operator                   = "GreaterThanThreshold" [90m-> null[0m[0m
+      [31m-[0m[0m datapoints_to_alarm                   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dimensions                            = {
+          [31m-[0m[0m "ClusterName" = "evershop-dev"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m evaluation_periods                    = 2 [90m-> null[0m[0m
+      [31m-[0m[0m id                                    = "evershop-dev-node-cpu-high" [90m-> null[0m[0m
+      [31m-[0m[0m insufficient_data_actions             = [] [90m-> null[0m[0m
+      [31m-[0m[0m metric_name                           = "node_cpu_utilization" [90m-> null[0m[0m
+      [31m-[0m[0m namespace                             = "ContainerInsights" [90m-> null[0m[0m
+      [31m-[0m[0m ok_actions                            = [] [90m-> null[0m[0m
+      [31m-[0m[0m period                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m statistic                             = "Average" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m threshold                             = 80 [90m-> null[0m[0m
+      [31m-[0m[0m treat_missing_data                    = "missing" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_metric_alarm.node_memory_high[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_metric_alarm" "node_memory_high" {
+      [31m-[0m[0m actions_enabled                       = true [90m-> null[0m[0m
+      [31m-[0m[0m alarm_actions                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m alarm_description                     = "Node memory above 80%" [90m-> null[0m[0m
+      [31m-[0m[0m alarm_name                            = "evershop-dev-node-memory-high" [90m-> null[0m[0m
+      [31m-[0m[0m arn                                   = "arn:aws:cloudwatch:us-east-1:023703348935:alarm:evershop-dev-node-memory-high" [90m-> null[0m[0m
+      [31m-[0m[0m comparison_operator                   = "GreaterThanThreshold" [90m-> null[0m[0m
+      [31m-[0m[0m datapoints_to_alarm                   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dimensions                            = {
+          [31m-[0m[0m "ClusterName" = "evershop-dev"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m evaluation_periods                    = 2 [90m-> null[0m[0m
+      [31m-[0m[0m id                                    = "evershop-dev-node-memory-high" [90m-> null[0m[0m
+      [31m-[0m[0m insufficient_data_actions             = [] [90m-> null[0m[0m
+      [31m-[0m[0m metric_name                           = "node_memory_utilization" [90m-> null[0m[0m
+      [31m-[0m[0m namespace                             = "ContainerInsights" [90m-> null[0m[0m
+      [31m-[0m[0m ok_actions                            = [] [90m-> null[0m[0m
+      [31m-[0m[0m period                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m statistic                             = "Average" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m threshold                             = 80 [90m-> null[0m[0m
+      [31m-[0m[0m treat_missing_data                    = "missing" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_cloudwatch_metric_alarm.pod_restart_high[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_cloudwatch_metric_alarm" "pod_restart_high" {
+      [31m-[0m[0m actions_enabled                       = true [90m-> null[0m[0m
+      [31m-[0m[0m alarm_actions                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m alarm_description                     = "Pod restart count above 5" [90m-> null[0m[0m
+      [31m-[0m[0m alarm_name                            = "evershop-dev-pod-restarts-high" [90m-> null[0m[0m
+      [31m-[0m[0m arn                                   = "arn:aws:cloudwatch:us-east-1:023703348935:alarm:evershop-dev-pod-restarts-high" [90m-> null[0m[0m
+      [31m-[0m[0m comparison_operator                   = "GreaterThanThreshold" [90m-> null[0m[0m
+      [31m-[0m[0m datapoints_to_alarm                   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dimensions                            = {
+          [31m-[0m[0m "ClusterName" = "evershop-dev"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m evaluation_periods                    = 1 [90m-> null[0m[0m
+      [31m-[0m[0m id                                    = "evershop-dev-pod-restarts-high" [90m-> null[0m[0m
+      [31m-[0m[0m insufficient_data_actions             = [] [90m-> null[0m[0m
+      [31m-[0m[0m metric_name                           = "pod_number_of_container_restarts" [90m-> null[0m[0m
+      [31m-[0m[0m namespace                             = "ContainerInsights" [90m-> null[0m[0m
+      [31m-[0m[0m ok_actions                            = [] [90m-> null[0m[0m
+      [31m-[0m[0m period                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m statistic                             = "Sum" [90m-> null[0m[0m
+      [31m-[0m[0m tags                                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all                              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m threshold                             = 5 [90m-> null[0m[0m
+      [31m-[0m[0m treat_missing_data                    = "missing" [90m-> null[0m[0m
+        [90m# (4 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_eks_pod_identity_association.cloudwatch_agent[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_pod_identity_association" "cloudwatch_agent" {
+      [31m-[0m[0m association_arn = "arn:aws:eks:us-east-1:023703348935:podidentityassociation/evershop-dev/a-fhb3ozuq95cnlwrue" [90m-> null[0m[0m
+      [31m-[0m[0m association_id  = "a-fhb3ozuq95cnlwrue" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name    = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id              = "a-fhb3ozuq95cnlwrue" [90m-> null[0m[0m
+      [31m-[0m[0m namespace       = "amazon-cloudwatch" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn        = "arn:aws:iam::023703348935:role/evershop-dev-cloudwatch-agent-role" [90m-> null[0m[0m
+      [31m-[0m[0m service_account = "cloudwatch-agent" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.observability.aws_eks_pod_identity_association.fluent_bit[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_eks_pod_identity_association" "fluent_bit" {
+      [31m-[0m[0m association_arn = "arn:aws:eks:us-east-1:023703348935:podidentityassociation/evershop-dev/a-u3fvungmincpuauqm" [90m-> null[0m[0m
+      [31m-[0m[0m association_id  = "a-u3fvungmincpuauqm" [90m-> null[0m[0m
+      [31m-[0m[0m cluster_name    = "evershop-dev" [90m-> null[0m[0m
+      [31m-[0m[0m id              = "a-u3fvungmincpuauqm" [90m-> null[0m[0m
+      [31m-[0m[0m namespace       = "amazon-cloudwatch" [90m-> null[0m[0m
+      [31m-[0m[0m role_arn        = "arn:aws:iam::023703348935:role/evershop-dev-fluent-bit-role" [90m-> null[0m[0m
+      [31m-[0m[0m service_account = "fluent-bit" [90m-> null[0m[0m
+      [31m-[0m[0m tags            = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all        = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+    }
+
+[1m  # module.observability.aws_iam_role.cloudwatch_agent[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "cloudwatch_agent" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-cloudwatch-agent-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "sts:TagSession",
+                          [31m-[0m[0m "sts:AssumeRole",
+                        ]
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "pods.eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T18:00:45Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-cloudwatch-agent-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [
+          [31m-[0m[0m "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-cloudwatch-agent-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3DSAGAC5HL4" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_iam_role.fluent_bit[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role" "fluent_bit" {
+      [31m-[0m[0m arn                   = "arn:aws:iam::023703348935:role/evershop-dev-fluent-bit-role" [90m-> null[0m[0m
+      [31m-[0m[0m assume_role_policy    = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action    = [
+                          [31m-[0m[0m "sts:TagSession",
+                          [31m-[0m[0m "sts:AssumeRole",
+                        ]
+                      [31m-[0m[0m Effect    = "Allow"
+                      [31m-[0m[0m Principal = {
+                          [31m-[0m[0m Service = "pods.eks.amazonaws.com"
+                        }
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m create_date           = "2026-12-13T18:00:46Z" [90m-> null[0m[0m
+      [31m-[0m[0m force_detach_policies = false [90m-> null[0m[0m
+      [31m-[0m[0m id                    = "evershop-dev-fluent-bit-role" [90m-> null[0m[0m
+      [31m-[0m[0m managed_policy_arns   = [] [90m-> null[0m[0m
+      [31m-[0m[0m max_session_duration  = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m name                  = "evershop-dev-fluent-bit-role" [90m-> null[0m[0m
+      [31m-[0m[0m path                  = "/" [90m-> null[0m[0m
+      [31m-[0m[0m tags                  = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m tags_all              = {
+          [31m-[0m[0m "Environment" = "dev"
+          [31m-[0m[0m "ManagedBy"   = "terraform"
+          [31m-[0m[0m "Project"     = "aws-terraform-platform"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m unique_id             = "AROAQLBGUM3DUT5TXHFWN" [90m-> null[0m[0m
+        [90m# (3 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m inline_policy {
+          [31m-[0m[0m name   = "evershop-dev-fluent-bit-policy" [90m-> null[0m[0m
+          [31m-[0m[0m policy = jsonencode(
+                {
+                  [31m-[0m[0m Statement = [
+                      [31m-[0m[0m {
+                          [31m-[0m[0m Action   = [
+                              [31m-[0m[0m "logs:PutLogEvents",
+                              [31m-[0m[0m "logs:DescribeLogStreams",
+                              [31m-[0m[0m "logs:DescribeLogGroups",
+                              [31m-[0m[0m "logs:CreateLogStream",
+                              [31m-[0m[0m "logs:CreateLogGroup",
+                            ]
+                          [31m-[0m[0m Effect   = "Allow"
+                          [31m-[0m[0m Resource = "arn:aws:logs:*:*:*"
+                        },
+                    ]
+                  [31m-[0m[0m Version   = "2012-10-17"
+                }
+            ) [90m-> null[0m[0m
+        }
+    }
+
+[1m  # module.observability.aws_iam_role_policy.fluent_bit[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy" "fluent_bit" {
+      [31m-[0m[0m id          = "evershop-dev-fluent-bit-role:evershop-dev-fluent-bit-policy" [90m-> null[0m[0m
+      [31m-[0m[0m name        = "evershop-dev-fluent-bit-policy" [90m-> null[0m[0m
+      [31m-[0m[0m policy      = jsonencode(
+            {
+              [31m-[0m[0m Statement = [
+                  [31m-[0m[0m {
+                      [31m-[0m[0m Action   = [
+                          [31m-[0m[0m "logs:PutLogEvents",
+                          [31m-[0m[0m "logs:DescribeLogStreams",
+                          [31m-[0m[0m "logs:DescribeLogGroups",
+                          [31m-[0m[0m "logs:CreateLogStream",
+                          [31m-[0m[0m "logs:CreateLogGroup",
+                        ]
+                      [31m-[0m[0m Effect   = "Allow"
+                      [31m-[0m[0m Resource = "arn:aws:logs:*:*:*"
+                    },
+                ]
+              [31m-[0m[0m Version   = "2012-10-17"
+            }
+        ) [90m-> null[0m[0m
+      [31m-[0m[0m role        = "evershop-dev-fluent-bit-role" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.observability.aws_iam_role_policy_attachment.cloudwatch_agent[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "aws_iam_role_policy_attachment" "cloudwatch_agent" {
+      [31m-[0m[0m id         = "evershop-dev-cloudwatch-agent-role-20261213180048131900000014" [90m-> null[0m[0m
+      [31m-[0m[0m policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy" [90m-> null[0m[0m
+      [31m-[0m[0m role       = "evershop-dev-cloudwatch-agent-role" [90m-> null[0m[0m
+    }
+
+[1m  # module.observability.null_resource.container_insights[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "null_resource" "container_insights" {
+      [31m-[0m[0m id       = "2316491509923810002" [90m-> null[0m[0m
+      [31m-[0m[0m triggers = {
+          [31m-[0m[0m "cluster_name" = "evershop-dev"
+          [31m-[0m[0m "region"       = "us-east-1"
+        } [90m-> null[0m[0m
+    }
+
+[1mPlan:[0m [0m0 to add, 0 to change, 57 to destroy.
