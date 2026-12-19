@@ -2,6 +2,7 @@
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
   [32m+[0m create[0m
+  [33m~[0m update in-place[0m
  [36m<=[0m read (data resources)[0m
 
 Terraform will perform the following actions:
@@ -10,6 +11,41 @@ Terraform will perform the following actions:
 [0m  [32m+[0m[0m resource "time_sleep" "alb_controller_ready" {
       [32m+[0m[0m create_duration = "90s"
       [32m+[0m[0m id              = (known after apply)
+    }
+
+[1m  # module.alb_controller.data.aws_iam_policy_document.pod_identity_assume[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "aws_iam_policy_document" "pod_identity_assume" {
+      [32m+[0m[0m id            = (known after apply)
+      [32m+[0m[0m json          = (known after apply)
+      [32m+[0m[0m minified_json = (known after apply)
+
+      [32m+[0m[0m statement {
+          [32m+[0m[0m actions = [
+              [32m+[0m[0m "sts:AssumeRole",
+              [32m+[0m[0m "sts:TagSession",
+            ]
+          [32m+[0m[0m effect  = "Allow"
+
+          [32m+[0m[0m principals {
+              [32m+[0m[0m identifiers = [
+                  [32m+[0m[0m "pods.eks.amazonaws.com",
+                ]
+              [32m+[0m[0m type        = "Service"
+            }
+        }
+    }
+
+[1m  # module.alb_controller.data.http.alb_policy[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "http" "alb_policy" {
+      [32m+[0m[0m body                 = (known after apply)
+      [32m+[0m[0m id                   = (known after apply)
+      [32m+[0m[0m response_body        = (known after apply)
+      [32m+[0m[0m response_body_base64 = (known after apply)
+      [32m+[0m[0m response_headers     = (known after apply)
+      [32m+[0m[0m status_code          = (known after apply)
+      [32m+[0m[0m url                  = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.7.1/docs/install/iam_policy.json"
     }
 
 [1m  # module.alb_controller.aws_eks_pod_identity_association.alb_controller[0m will be created
@@ -41,250 +77,7 @@ Terraform will perform the following actions:
       [32m+[0m[0m name             = "evershop-dev-alb-controller-policy"
       [32m+[0m[0m name_prefix      = (known after apply)
       [32m+[0m[0m path             = "/"
-      [32m+[0m[0m policy           = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "iam:CreateServiceLinkedRole",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m StringEquals = {
-                              [32m+[0m[0m "iam:AWSServiceName" = "elasticloadbalancing.amazonaws.com"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "ec2:DescribeAccountAttributes",
-                          [32m+[0m[0m "ec2:DescribeAddresses",
-                          [32m+[0m[0m "ec2:DescribeAvailabilityZones",
-                          [32m+[0m[0m "ec2:DescribeInternetGateways",
-                          [32m+[0m[0m "ec2:DescribeVpcs",
-                          [32m+[0m[0m "ec2:DescribeVpcPeeringConnections",
-                          [32m+[0m[0m "ec2:DescribeSubnets",
-                          [32m+[0m[0m "ec2:DescribeSecurityGroups",
-                          [32m+[0m[0m "ec2:DescribeInstances",
-                          [32m+[0m[0m "ec2:DescribeNetworkInterfaces",
-                          [32m+[0m[0m "ec2:DescribeTags",
-                          [32m+[0m[0m "ec2:GetCoipPoolUsage",
-                          [32m+[0m[0m "ec2:DescribeCoipPools",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeLoadBalancers",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeLoadBalancerAttributes",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeListeners",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeListenerCertificates",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeSSLPolicies",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeRules",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeTargetGroups",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeTargetGroupAttributes",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeTargetHealth",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeTags",
-                          [32m+[0m[0m "elasticloadbalancing:DescribeTrustStores",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "cognito-idp:DescribeUserPoolClient",
-                          [32m+[0m[0m "acm:ListCertificates",
-                          [32m+[0m[0m "acm:DescribeCertificate",
-                          [32m+[0m[0m "iam:ListServerCertificates",
-                          [32m+[0m[0m "iam:GetServerCertificate",
-                          [32m+[0m[0m "waf-regional:GetWebACL",
-                          [32m+[0m[0m "waf-regional:GetWebACLForResource",
-                          [32m+[0m[0m "waf-regional:AssociateWebACL",
-                          [32m+[0m[0m "waf-regional:DisassociateWebACL",
-                          [32m+[0m[0m "wafv2:GetWebACL",
-                          [32m+[0m[0m "wafv2:GetWebACLForResource",
-                          [32m+[0m[0m "wafv2:AssociateWebACL",
-                          [32m+[0m[0m "wafv2:DisassociateWebACL",
-                          [32m+[0m[0m "shield:GetSubscriptionState",
-                          [32m+[0m[0m "shield:DescribeProtection",
-                          [32m+[0m[0m "shield:CreateProtection",
-                          [32m+[0m[0m "shield:DeleteProtection",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "ec2:AuthorizeSecurityGroupIngress",
-                          [32m+[0m[0m "ec2:RevokeSecurityGroupIngress",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "ec2:CreateSecurityGroup",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "ec2:CreateTags",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null         = {
-                              [32m+[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                          [32m+[0m[0m StringEquals = {
-                              [32m+[0m[0m "ec2:CreateAction" = "CreateSecurityGroup"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "arn:aws:ec2:*:*:security-group/*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "ec2:CreateTags",
-                          [32m+[0m[0m "ec2:DeleteTags",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null = {
-                              [32m+[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster"  = "true"
-                              [32m+[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "arn:aws:ec2:*:*:security-group/*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "ec2:AuthorizeSecurityGroupIngress",
-                          [32m+[0m[0m "ec2:RevokeSecurityGroupIngress",
-                          [32m+[0m[0m "ec2:DeleteSecurityGroup",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null = {
-                              [32m+[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "elasticloadbalancing:CreateLoadBalancer",
-                          [32m+[0m[0m "elasticloadbalancing:CreateTargetGroup",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null = {
-                              [32m+[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "elasticloadbalancing:CreateListener",
-                          [32m+[0m[0m "elasticloadbalancing:DeleteListener",
-                          [32m+[0m[0m "elasticloadbalancing:CreateRule",
-                          [32m+[0m[0m "elasticloadbalancing:DeleteRule",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "elasticloadbalancing:AddTags",
-                          [32m+[0m[0m "elasticloadbalancing:RemoveTags",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null = {
-                              [32m+[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster"  = "true"
-                              [32m+[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = [
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*",
-                        ]
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "elasticloadbalancing:AddTags",
-                          [32m+[0m[0m "elasticloadbalancing:RemoveTags",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = [
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:listener/net/*/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:listener/app/*/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:listener-rule/net/*/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:listener-rule/app/*/*/*",
-                        ]
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "elasticloadbalancing:ModifyLoadBalancerAttributes",
-                          [32m+[0m[0m "elasticloadbalancing:SetIpAddressType",
-                          [32m+[0m[0m "elasticloadbalancing:SetSecurityGroups",
-                          [32m+[0m[0m "elasticloadbalancing:SetSubnets",
-                          [32m+[0m[0m "elasticloadbalancing:DeleteLoadBalancer",
-                          [32m+[0m[0m "elasticloadbalancing:ModifyTargetGroup",
-                          [32m+[0m[0m "elasticloadbalancing:ModifyTargetGroupAttributes",
-                          [32m+[0m[0m "elasticloadbalancing:DeleteTargetGroup",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null = {
-                              [32m+[0m[0m "aws:ResourceTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "elasticloadbalancing:AddTags",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Null         = {
-                              [32m+[0m[0m "aws:RequestTag/elbv2.k8s.aws/cluster" = "false"
-                            }
-                          [32m+[0m[0m StringEquals = {
-                              [32m+[0m[0m "elasticloadbalancing:CreateAction" = [
-                                  [32m+[0m[0m "CreateTargetGroup",
-                                  [32m+[0m[0m "CreateLoadBalancer",
-                                ]
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = [
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*",
-                          [32m+[0m[0m "arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*",
-                        ]
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "elasticloadbalancing:RegisterTargets",
-                          [32m+[0m[0m "elasticloadbalancing:DeregisterTargets",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "arn:aws:elasticloadbalancing:*:*:targetgroup/*/*"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "elasticloadbalancing:SetWebAcl",
-                          [32m+[0m[0m "elasticloadbalancing:ModifyListener",
-                          [32m+[0m[0m "elasticloadbalancing:AddListenerCertificates",
-                          [32m+[0m[0m "elasticloadbalancing:RemoveListenerCertificates",
-                          [32m+[0m[0m "elasticloadbalancing:ModifyRule",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
+      [32m+[0m[0m policy           = (known after apply)
       [32m+[0m[0m policy_id        = (known after apply)
       [32m+[0m[0m tags             = {
           [32m+[0m[0m "Environment" = "dev"
@@ -301,23 +94,7 @@ Terraform will perform the following actions:
 [1m  # module.alb_controller.aws_iam_role.alb_controller[0m will be created
 [0m  [32m+[0m[0m resource "aws_iam_role" "alb_controller" {
       [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "sts:TagSession",
-                          [32m+[0m[0m "sts:AssumeRole",
-                        ]
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m Service = "pods.eks.amazonaws.com"
-                        }
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
+      [32m+[0m[0m assume_role_policy    = (known after apply)
       [32m+[0m[0m create_date           = (known after apply)
       [32m+[0m[0m force_detach_policies = false
       [32m+[0m[0m id                    = (known after apply)
@@ -403,7 +180,7 @@ Terraform will perform the following actions:
         }
       [32m+[0m[0m set {
           [32m+[0m[0m name  = "vpcId"
-          [32m+[0m[0m value = (known after apply)
+          [32m+[0m[0m value = "vpc-043a8cec71aec067e"
             [90m# (1 unchanged attribute hidden)[0m[0m
         }
     }
@@ -493,61 +270,16 @@ Terraform will perform the following actions:
       [32m+[0m[0m id              = (known after apply)
     }
 
-[1m  # module.eks.data.aws_iam_policy_document.pod_identity_assume[0m will be read during apply
-  # (config refers to values not yet known)
-[0m [36m<=[0m[0m data "aws_iam_policy_document" "pod_identity_assume" {
-      [32m+[0m[0m id            = (known after apply)
-      [32m+[0m[0m json          = (known after apply)
-      [32m+[0m[0m minified_json = (known after apply)
-
-      [32m+[0m[0m statement {
-          [32m+[0m[0m actions = [
-              [32m+[0m[0m "sts:AssumeRole",
-              [32m+[0m[0m "sts:TagSession",
-            ]
-          [32m+[0m[0m effect  = "Allow"
-
-          [32m+[0m[0m condition {
-              [32m+[0m[0m test     = "ArnLike"
-              [32m+[0m[0m values   = [
-                  [32m+[0m[0m (known after apply),
-                ]
-              [32m+[0m[0m variable = "aws:SourceArn"
-            }
-
-          [32m+[0m[0m principals {
-              [32m+[0m[0m identifiers = [
-                  [32m+[0m[0m "pods.eks.amazonaws.com",
-                ]
-              [32m+[0m[0m type        = "Service"
-            }
-        }
-    }
-
-[1m  # module.eks.data.tls_certificate.eks[0m will be read during apply
-  # (config refers to values not yet known)
-[0m [36m<=[0m[0m data "tls_certificate" "eks" {
-      [32m+[0m[0m certificates = (known after apply)
-      [32m+[0m[0m id           = (known after apply)
-      [32m+[0m[0m url          = (known after apply)
-    }
-
-[1m  # module.eks.aws_eks_access_entry.github_actions[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_access_entry" "github_actions" {
-      [32m+[0m[0m access_entry_arn  = (known after apply)
-      [32m+[0m[0m cluster_name      = "evershop-dev"
-      [32m+[0m[0m created_at        = (known after apply)
-      [32m+[0m[0m id                = (known after apply)
-      [32m+[0m[0m kubernetes_groups = (known after apply)
-      [32m+[0m[0m modified_at       = (known after apply)
-      [32m+[0m[0m principal_arn     = "arn:aws:iam::023703348935:role/github-actions-terraform-role"
-      [32m+[0m[0m tags_all          = {
+[1m  # module.eks.aws_eks_access_entry.viewer[0][0m will be updated in-place
+[0m  [33m~[0m[0m resource "aws_eks_access_entry" "viewer" {
+        id                = "evershop-dev:arn:aws:iam::023703348935:user/avisek-devops-user"
+        tags              = {}
+      [33m~[0m[0m tags_all          = {
           [32m+[0m[0m "Environment" = "dev"
           [32m+[0m[0m "ManagedBy"   = "terraform"
           [32m+[0m[0m "Project"     = "aws-terraform-platform"
         }
-      [32m+[0m[0m type              = "STANDARD"
-      [32m+[0m[0m user_name         = (known after apply)
+        [90m# (8 unchanged attributes hidden)[0m[0m
     }
 
 [1m  # module.eks.aws_eks_access_policy_association.github_actions_admin[0m will be created
@@ -564,889 +296,67 @@ Terraform will perform the following actions:
         }
     }
 
-[1m  # module.eks.aws_eks_addon.coredns[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_addon" "coredns" {
-      [32m+[0m[0m addon_name                  = "coredns"
-      [32m+[0m[0m addon_version               = (known after apply)
-      [32m+[0m[0m arn                         = (known after apply)
-      [32m+[0m[0m cluster_name                = "evershop-dev"
-      [32m+[0m[0m configuration_values        = (known after apply)
-      [32m+[0m[0m created_at                  = (known after apply)
-      [32m+[0m[0m id                          = (known after apply)
-      [32m+[0m[0m modified_at                 = (known after apply)
-      [32m+[0m[0m resolve_conflicts_on_create = "OVERWRITE"
-      [32m+[0m[0m resolve_conflicts_on_update = "OVERWRITE"
-      [32m+[0m[0m tags                        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                    = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
+[1m  # module.observability.data.aws_caller_identity.current[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "aws_caller_identity" "current" {
+      [32m+[0m[0m account_id = (known after apply)
+      [32m+[0m[0m arn        = (known after apply)
+      [32m+[0m[0m id         = (known after apply)
+      [32m+[0m[0m user_id    = (known after apply)
     }
 
-[1m  # module.eks.aws_eks_addon.ebs_csi[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_addon" "ebs_csi" {
-      [32m+[0m[0m addon_name                  = "aws-ebs-csi-driver"
-      [32m+[0m[0m addon_version               = (known after apply)
-      [32m+[0m[0m arn                         = (known after apply)
-      [32m+[0m[0m cluster_name                = "evershop-dev"
-      [32m+[0m[0m configuration_values        = (known after apply)
-      [32m+[0m[0m created_at                  = (known after apply)
-      [32m+[0m[0m id                          = (known after apply)
-      [32m+[0m[0m modified_at                 = (known after apply)
-      [32m+[0m[0m resolve_conflicts_on_create = "OVERWRITE"
-      [32m+[0m[0m resolve_conflicts_on_update = "OVERWRITE"
-      [32m+[0m[0m service_account_role_arn    = (known after apply)
-      [32m+[0m[0m tags                        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                    = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
+[1m  # module.observability.data.aws_iam_policy_document.fluent_bit_policy[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "aws_iam_policy_document" "fluent_bit_policy" {
+      [32m+[0m[0m id            = (known after apply)
+      [32m+[0m[0m json          = (known after apply)
+      [32m+[0m[0m minified_json = (known after apply)
 
-[1m  # module.eks.aws_eks_addon.kube_proxy[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_addon" "kube_proxy" {
-      [32m+[0m[0m addon_name                  = "kube-proxy"
-      [32m+[0m[0m addon_version               = (known after apply)
-      [32m+[0m[0m arn                         = (known after apply)
-      [32m+[0m[0m cluster_name                = "evershop-dev"
-      [32m+[0m[0m configuration_values        = (known after apply)
-      [32m+[0m[0m created_at                  = (known after apply)
-      [32m+[0m[0m id                          = (known after apply)
-      [32m+[0m[0m modified_at                 = (known after apply)
-      [32m+[0m[0m resolve_conflicts_on_create = "OVERWRITE"
-      [32m+[0m[0m resolve_conflicts_on_update = "OVERWRITE"
-      [32m+[0m[0m tags                        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                    = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.eks.aws_eks_addon.pod_identity_agent[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_addon" "pod_identity_agent" {
-      [32m+[0m[0m addon_name                  = "eks-pod-identity-agent"
-      [32m+[0m[0m addon_version               = "v1.3.0-eksbuild.1"
-      [32m+[0m[0m arn                         = (known after apply)
-      [32m+[0m[0m cluster_name                = "evershop-dev"
-      [32m+[0m[0m configuration_values        = (known after apply)
-      [32m+[0m[0m created_at                  = (known after apply)
-      [32m+[0m[0m id                          = (known after apply)
-      [32m+[0m[0m modified_at                 = (known after apply)
-      [32m+[0m[0m resolve_conflicts_on_create = "OVERWRITE"
-      [32m+[0m[0m resolve_conflicts_on_update = "OVERWRITE"
-      [32m+[0m[0m tags                        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                    = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.eks.aws_eks_addon.vpc_cni[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_addon" "vpc_cni" {
-      [32m+[0m[0m addon_name                  = "vpc-cni"
-      [32m+[0m[0m addon_version               = (known after apply)
-      [32m+[0m[0m arn                         = (known after apply)
-      [32m+[0m[0m cluster_name                = "evershop-dev"
-      [32m+[0m[0m configuration_values        = (known after apply)
-      [32m+[0m[0m created_at                  = (known after apply)
-      [32m+[0m[0m id                          = (known after apply)
-      [32m+[0m[0m modified_at                 = (known after apply)
-      [32m+[0m[0m resolve_conflicts_on_create = "OVERWRITE"
-      [32m+[0m[0m resolve_conflicts_on_update = "OVERWRITE"
-      [32m+[0m[0m tags                        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                    = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.eks.aws_eks_cluster.this[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_cluster" "this" {
-      [32m+[0m[0m arn                           = (known after apply)
-      [32m+[0m[0m bootstrap_self_managed_addons = true
-      [32m+[0m[0m certificate_authority         = (known after apply)
-      [32m+[0m[0m cluster_id                    = (known after apply)
-      [32m+[0m[0m created_at                    = (known after apply)
-      [32m+[0m[0m enabled_cluster_log_types     = [
-          [32m+[0m[0m "api",
-          [32m+[0m[0m "audit",
-          [32m+[0m[0m "authenticator",
-          [32m+[0m[0m "controllerManager",
-          [32m+[0m[0m "scheduler",
-        ]
-      [32m+[0m[0m endpoint                      = (known after apply)
-      [32m+[0m[0m id                            = (known after apply)
-      [32m+[0m[0m identity                      = (known after apply)
-      [32m+[0m[0m name                          = "evershop-dev"
-      [32m+[0m[0m platform_version              = (known after apply)
-      [32m+[0m[0m role_arn                      = (known after apply)
-      [32m+[0m[0m status                        = (known after apply)
-      [32m+[0m[0m tags                          = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all                      = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m version                       = "1.37"
-
-      [32m+[0m[0m access_config {
-          [32m+[0m[0m authentication_mode                         = "API_AND_CONFIG_MAP"
-          [32m+[0m[0m bootstrap_cluster_creator_admin_permissions = false
-        }
-
-      [32m+[0m[0m kubernetes_network_config (known after apply)
-
-      [32m+[0m[0m upgrade_policy (known after apply)
-
-      [32m+[0m[0m vpc_config {
-          [32m+[0m[0m cluster_security_group_id = (known after apply)
-          [32m+[0m[0m endpoint_private_access   = true
-          [32m+[0m[0m endpoint_public_access    = true
-          [32m+[0m[0m public_access_cidrs       = [
-              [32m+[0m[0m "0.0.0.0/0",
+      [32m+[0m[0m statement {
+          [32m+[0m[0m actions   = [
+              [32m+[0m[0m "logs:CreateLogGroup",
+              [32m+[0m[0m "logs:CreateLogStream",
+              [32m+[0m[0m "logs:DescribeLogGroups",
+              [32m+[0m[0m "logs:DescribeLogStreams",
+              [32m+[0m[0m "logs:PutLogEvents",
             ]
-          [32m+[0m[0m subnet_ids                = (known after apply)
-          [32m+[0m[0m vpc_id                    = (known after apply)
+          [32m+[0m[0m effect    = "Allow"
+          [32m+[0m[0m resources = [
+              [32m+[0m[0m "arn:aws:logs:*:*:*",
+            ]
         }
     }
 
-[1m  # module.eks.aws_eks_node_group.general[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_node_group" "general" {
-      [32m+[0m[0m ami_type               = (known after apply)
-      [32m+[0m[0m arn                    = (known after apply)
-      [32m+[0m[0m capacity_type          = (known after apply)
-      [32m+[0m[0m cluster_name           = "evershop-dev"
-      [32m+[0m[0m disk_size              = 20
-      [32m+[0m[0m id                     = (known after apply)
-      [32m+[0m[0m instance_types         = [
-          [32m+[0m[0m "t3.small",
-        ]
-      [32m+[0m[0m labels                 = {
-          [32m+[0m[0m "environment" = "dev"
-          [32m+[0m[0m "role"        = "general"
-        }
-      [32m+[0m[0m node_group_name        = "general"
-      [32m+[0m[0m node_group_name_prefix = (known after apply)
-      [32m+[0m[0m node_role_arn          = (known after apply)
-      [32m+[0m[0m release_version        = (known after apply)
-      [32m+[0m[0m resources              = (known after apply)
-      [32m+[0m[0m status                 = (known after apply)
-      [32m+[0m[0m subnet_ids             = (known after apply)
-      [32m+[0m[0m tags                   = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-general"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all               = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-general"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m version                = (known after apply)
+[1m  # module.observability.data.aws_iam_policy_document.pod_identity_assume[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "aws_iam_policy_document" "pod_identity_assume" {
+      [32m+[0m[0m id            = (known after apply)
+      [32m+[0m[0m json          = (known after apply)
+      [32m+[0m[0m minified_json = (known after apply)
 
-      [32m+[0m[0m node_repair_config (known after apply)
+      [32m+[0m[0m statement {
+          [32m+[0m[0m actions = [
+              [32m+[0m[0m "sts:AssumeRole",
+              [32m+[0m[0m "sts:TagSession",
+            ]
+          [32m+[0m[0m effect  = "Allow"
 
-      [32m+[0m[0m scaling_config {
-          [32m+[0m[0m desired_size = 4
-          [32m+[0m[0m max_size     = 4
-          [32m+[0m[0m min_size     = 1
-        }
-
-      [32m+[0m[0m update_config {
-          [32m+[0m[0m max_unavailable = 1
-        }
-    }
-
-[1m  # module.eks.aws_eks_pod_identity_association.ebs_csi[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_pod_identity_association" "ebs_csi" {
-      [32m+[0m[0m association_arn = (known after apply)
-      [32m+[0m[0m association_id  = (known after apply)
-      [32m+[0m[0m cluster_name    = "evershop-dev"
-      [32m+[0m[0m id              = (known after apply)
-      [32m+[0m[0m namespace       = "kube-system"
-      [32m+[0m[0m role_arn        = (known after apply)
-      [32m+[0m[0m service_account = "ebs-csi-controller-sa"
-      [32m+[0m[0m tags            = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.eks.aws_eks_pod_identity_association.ecr_pull[0m will be created
-[0m  [32m+[0m[0m resource "aws_eks_pod_identity_association" "ecr_pull" {
-      [32m+[0m[0m association_arn = (known after apply)
-      [32m+[0m[0m association_id  = (known after apply)
-      [32m+[0m[0m cluster_name    = "evershop-dev"
-      [32m+[0m[0m id              = (known after apply)
-      [32m+[0m[0m namespace       = "healthcare"
-      [32m+[0m[0m role_arn        = (known after apply)
-      [32m+[0m[0m service_account = "healthcare-sa"
-      [32m+[0m[0m tags            = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.eks.aws_iam_openid_connect_provider.eks[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_openid_connect_provider" "eks" {
-      [32m+[0m[0m arn             = (known after apply)
-      [32m+[0m[0m client_id_list  = [
-          [32m+[0m[0m "sts.amazonaws.com",
-        ]
-      [32m+[0m[0m id              = (known after apply)
-      [32m+[0m[0m tags            = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-oidc"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all        = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-oidc"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m thumbprint_list = (known after apply)
-      [32m+[0m[0m url             = (known after apply)
-    }
-
-[1m  # module.eks.aws_iam_role.cluster[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role" "cluster" {
-      [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = "sts:AssumeRole"
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m Service = "eks.amazonaws.com"
-                        }
-                    },
+          [32m+[0m[0m principals {
+              [32m+[0m[0m identifiers = [
+                  [32m+[0m[0m "pods.eks.amazonaws.com",
                 ]
-              [32m+[0m[0m Version   = "2012-10-17"
+              [32m+[0m[0m type        = "Service"
             }
-        )
-      [32m+[0m[0m create_date           = (known after apply)
-      [32m+[0m[0m force_detach_policies = false
-      [32m+[0m[0m id                    = (known after apply)
-      [32m+[0m[0m managed_policy_arns   = (known after apply)
-      [32m+[0m[0m max_session_duration  = 3600
-      [32m+[0m[0m name                  = "evershop-dev-cluster-role"
-      [32m+[0m[0m name_prefix           = (known after apply)
-      [32m+[0m[0m path                  = "/"
-      [32m+[0m[0m tags                  = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all              = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m unique_id             = (known after apply)
-
-      [32m+[0m[0m inline_policy (known after apply)
-    }
-
-[1m  # module.eks.aws_iam_role.ebs_csi[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role" "ebs_csi" {
-      [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = (known after apply)
-      [32m+[0m[0m create_date           = (known after apply)
-      [32m+[0m[0m force_detach_policies = false
-      [32m+[0m[0m id                    = (known after apply)
-      [32m+[0m[0m managed_policy_arns   = (known after apply)
-      [32m+[0m[0m max_session_duration  = 3600
-      [32m+[0m[0m name                  = "evershop-dev-ebs-csi-role"
-      [32m+[0m[0m name_prefix           = (known after apply)
-      [32m+[0m[0m path                  = "/"
-      [32m+[0m[0m tags                  = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all              = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m unique_id             = (known after apply)
-
-      [32m+[0m[0m inline_policy (known after apply)
-    }
-
-[1m  # module.eks.aws_iam_role.ecr_pull[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role" "ecr_pull" {
-      [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = (known after apply)
-      [32m+[0m[0m create_date           = (known after apply)
-      [32m+[0m[0m force_detach_policies = false
-      [32m+[0m[0m id                    = (known after apply)
-      [32m+[0m[0m managed_policy_arns   = (known after apply)
-      [32m+[0m[0m max_session_duration  = 3600
-      [32m+[0m[0m name                  = "evershop-dev-ecr-pull-role"
-      [32m+[0m[0m name_prefix           = (known after apply)
-      [32m+[0m[0m path                  = "/"
-      [32m+[0m[0m tags                  = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all              = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m unique_id             = (known after apply)
-
-      [32m+[0m[0m inline_policy (known after apply)
-    }
-
-[1m  # module.eks.aws_iam_role.node[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role" "node" {
-      [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = "sts:AssumeRole"
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m Service = "ec2.amazonaws.com"
-                        }
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
-      [32m+[0m[0m create_date           = (known after apply)
-      [32m+[0m[0m force_detach_policies = false
-      [32m+[0m[0m id                    = (known after apply)
-      [32m+[0m[0m managed_policy_arns   = (known after apply)
-      [32m+[0m[0m max_session_duration  = 3600
-      [32m+[0m[0m name                  = "evershop-dev-node-role"
-      [32m+[0m[0m name_prefix           = (known after apply)
-      [32m+[0m[0m path                  = "/"
-      [32m+[0m[0m tags                  = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m tags_all              = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m unique_id             = (known after apply)
-
-      [32m+[0m[0m inline_policy (known after apply)
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.cluster_policy[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "cluster_policy" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
-      [32m+[0m[0m role       = "evershop-dev-cluster-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.ebs_csi[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "ebs_csi" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
-      [32m+[0m[0m role       = "evershop-dev-ebs-csi-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.ecr_pull[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "ecr_pull" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
-      [32m+[0m[0m role       = "evershop-dev-ecr-pull-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.node_cni_policy[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "node_cni_policy" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
-      [32m+[0m[0m role       = "evershop-dev-node-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.node_ecr_policy[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "node_ecr_policy" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
-      [32m+[0m[0m role       = "evershop-dev-node-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.node_ssm_policy[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "node_ssm_policy" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-      [32m+[0m[0m role       = "evershop-dev-node-role"
-    }
-
-[1m  # module.eks.aws_iam_role_policy_attachment.node_worker_policy[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy_attachment" "node_worker_policy" {
-      [32m+[0m[0m id         = (known after apply)
-      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
-      [32m+[0m[0m role       = "evershop-dev-node-role"
-    }
-
-[1m  # module.networking.aws_eip.nat[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_eip" "nat" {
-      [32m+[0m[0m allocation_id        = (known after apply)
-      [32m+[0m[0m arn                  = (known after apply)
-      [32m+[0m[0m association_id       = (known after apply)
-      [32m+[0m[0m carrier_ip           = (known after apply)
-      [32m+[0m[0m customer_owned_ip    = (known after apply)
-      [32m+[0m[0m domain               = "vpc"
-      [32m+[0m[0m id                   = (known after apply)
-      [32m+[0m[0m instance             = (known after apply)
-      [32m+[0m[0m ipam_pool_id         = (known after apply)
-      [32m+[0m[0m network_border_group = (known after apply)
-      [32m+[0m[0m network_interface    = (known after apply)
-      [32m+[0m[0m private_dns          = (known after apply)
-      [32m+[0m[0m private_ip           = (known after apply)
-      [32m+[0m[0m ptr_record           = (known after apply)
-      [32m+[0m[0m public_dns           = (known after apply)
-      [32m+[0m[0m public_ip            = (known after apply)
-      [32m+[0m[0m public_ipv4_pool     = (known after apply)
-      [32m+[0m[0m tags                 = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1a"
-        }
-      [32m+[0m[0m tags_all             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1a"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc                  = (known after apply)
-    }
-
-[1m  # module.networking.aws_eip.nat[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_eip" "nat" {
-      [32m+[0m[0m allocation_id        = (known after apply)
-      [32m+[0m[0m arn                  = (known after apply)
-      [32m+[0m[0m association_id       = (known after apply)
-      [32m+[0m[0m carrier_ip           = (known after apply)
-      [32m+[0m[0m customer_owned_ip    = (known after apply)
-      [32m+[0m[0m domain               = "vpc"
-      [32m+[0m[0m id                   = (known after apply)
-      [32m+[0m[0m instance             = (known after apply)
-      [32m+[0m[0m ipam_pool_id         = (known after apply)
-      [32m+[0m[0m network_border_group = (known after apply)
-      [32m+[0m[0m network_interface    = (known after apply)
-      [32m+[0m[0m private_dns          = (known after apply)
-      [32m+[0m[0m private_ip           = (known after apply)
-      [32m+[0m[0m ptr_record           = (known after apply)
-      [32m+[0m[0m public_dns           = (known after apply)
-      [32m+[0m[0m public_ip            = (known after apply)
-      [32m+[0m[0m public_ipv4_pool     = (known after apply)
-      [32m+[0m[0m tags                 = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1b"
-        }
-      [32m+[0m[0m tags_all             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-eip-us-east-1b"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc                  = (known after apply)
-    }
-
-[1m  # module.networking.aws_internet_gateway.this[0m will be created
-[0m  [32m+[0m[0m resource "aws_internet_gateway" "this" {
-      [32m+[0m[0m arn      = (known after apply)
-      [32m+[0m[0m id       = (known after apply)
-      [32m+[0m[0m owner_id = (known after apply)
-      [32m+[0m[0m tags     = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-igw"
-        }
-      [32m+[0m[0m tags_all = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-igw"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc_id   = (known after apply)
-    }
-
-[1m  # module.networking.aws_nat_gateway.this[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_nat_gateway" "this" {
-      [32m+[0m[0m allocation_id                      = (known after apply)
-      [32m+[0m[0m association_id                     = (known after apply)
-      [32m+[0m[0m connectivity_type                  = "public"
-      [32m+[0m[0m id                                 = (known after apply)
-      [32m+[0m[0m network_interface_id               = (known after apply)
-      [32m+[0m[0m private_ip                         = (known after apply)
-      [32m+[0m[0m public_ip                          = (known after apply)
-      [32m+[0m[0m secondary_private_ip_address_count = (known after apply)
-      [32m+[0m[0m secondary_private_ip_addresses     = (known after apply)
-      [32m+[0m[0m subnet_id                          = (known after apply)
-      [32m+[0m[0m tags                               = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-us-east-1a"
-        }
-      [32m+[0m[0m tags_all                           = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-us-east-1a"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
         }
     }
 
-[1m  # module.networking.aws_nat_gateway.this[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_nat_gateway" "this" {
-      [32m+[0m[0m allocation_id                      = (known after apply)
-      [32m+[0m[0m association_id                     = (known after apply)
-      [32m+[0m[0m connectivity_type                  = "public"
-      [32m+[0m[0m id                                 = (known after apply)
-      [32m+[0m[0m network_interface_id               = (known after apply)
-      [32m+[0m[0m private_ip                         = (known after apply)
-      [32m+[0m[0m public_ip                          = (known after apply)
-      [32m+[0m[0m secondary_private_ip_address_count = (known after apply)
-      [32m+[0m[0m secondary_private_ip_addresses     = (known after apply)
-      [32m+[0m[0m subnet_id                          = (known after apply)
-      [32m+[0m[0m tags                               = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-us-east-1b"
-        }
-      [32m+[0m[0m tags_all                           = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-nat-us-east-1b"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-    }
-
-[1m  # module.networking.aws_route_table.private[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table" "private" {
-      [32m+[0m[0m arn              = (known after apply)
-      [32m+[0m[0m id               = (known after apply)
-      [32m+[0m[0m owner_id         = (known after apply)
-      [32m+[0m[0m propagating_vgws = (known after apply)
-      [32m+[0m[0m route            = [
-          [32m+[0m[0m {
-              [32m+[0m[0m cidr_block                 = "0.0.0.0/0"
-              [32m+[0m[0m nat_gateway_id             = (known after apply)
-                [90m# (11 unchanged attributes hidden)[0m[0m
-            },
-        ]
-      [32m+[0m[0m tags             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1a"
-        }
-      [32m+[0m[0m tags_all         = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1a"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc_id           = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table.private[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table" "private" {
-      [32m+[0m[0m arn              = (known after apply)
-      [32m+[0m[0m id               = (known after apply)
-      [32m+[0m[0m owner_id         = (known after apply)
-      [32m+[0m[0m propagating_vgws = (known after apply)
-      [32m+[0m[0m route            = [
-          [32m+[0m[0m {
-              [32m+[0m[0m cidr_block                 = "0.0.0.0/0"
-              [32m+[0m[0m nat_gateway_id             = (known after apply)
-                [90m# (11 unchanged attributes hidden)[0m[0m
-            },
-        ]
-      [32m+[0m[0m tags             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1b"
-        }
-      [32m+[0m[0m tags_all         = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-private-rt-us-east-1b"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc_id           = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table.public[0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table" "public" {
-      [32m+[0m[0m arn              = (known after apply)
-      [32m+[0m[0m id               = (known after apply)
-      [32m+[0m[0m owner_id         = (known after apply)
-      [32m+[0m[0m propagating_vgws = (known after apply)
-      [32m+[0m[0m route            = [
-          [32m+[0m[0m {
-              [32m+[0m[0m cidr_block                 = "0.0.0.0/0"
-              [32m+[0m[0m gateway_id                 = (known after apply)
-                [90m# (11 unchanged attributes hidden)[0m[0m
-            },
-        ]
-      [32m+[0m[0m tags             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-public-rt"
-        }
-      [32m+[0m[0m tags_all         = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-public-rt"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
-      [32m+[0m[0m vpc_id           = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table_association.private[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table_association" "private" {
-      [32m+[0m[0m id             = (known after apply)
-      [32m+[0m[0m route_table_id = (known after apply)
-      [32m+[0m[0m subnet_id      = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table_association.private[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table_association" "private" {
-      [32m+[0m[0m id             = (known after apply)
-      [32m+[0m[0m route_table_id = (known after apply)
-      [32m+[0m[0m subnet_id      = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table_association.public[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table_association" "public" {
-      [32m+[0m[0m id             = (known after apply)
-      [32m+[0m[0m route_table_id = (known after apply)
-      [32m+[0m[0m subnet_id      = (known after apply)
-    }
-
-[1m  # module.networking.aws_route_table_association.public[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_route_table_association" "public" {
-      [32m+[0m[0m id             = (known after apply)
-      [32m+[0m[0m route_table_id = (known after apply)
-      [32m+[0m[0m subnet_id      = (known after apply)
-    }
-
-[1m  # module.networking.aws_subnet.private[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_subnet" "private" {
-      [32m+[0m[0m arn                                            = (known after apply)
-      [32m+[0m[0m assign_ipv6_address_on_creation                = false
-      [32m+[0m[0m availability_zone                              = "us-east-1a"
-      [32m+[0m[0m availability_zone_id                           = (known after apply)
-      [32m+[0m[0m cidr_block                                     = "10.0.10.0/24"
-      [32m+[0m[0m enable_dns64                                   = false
-      [32m+[0m[0m enable_resource_name_dns_a_record_on_launch    = false
-      [32m+[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false
-      [32m+[0m[0m id                                             = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block_association_id                 = (known after apply)
-      [32m+[0m[0m ipv6_native                                    = false
-      [32m+[0m[0m map_public_ip_on_launch                        = false
-      [32m+[0m[0m owner_id                                       = (known after apply)
-      [32m+[0m[0m private_dns_hostname_type_on_launch            = (known after apply)
-      [32m+[0m[0m tags                                           = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-private-us-east-1a"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/internal-elb"    = "1"
-        }
-      [32m+[0m[0m tags_all                                       = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-private-us-east-1a"
-          [32m+[0m[0m "Project"                            = "aws-terraform-platform"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/internal-elb"    = "1"
-        }
-      [32m+[0m[0m vpc_id                                         = (known after apply)
-    }
-
-[1m  # module.networking.aws_subnet.private[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_subnet" "private" {
-      [32m+[0m[0m arn                                            = (known after apply)
-      [32m+[0m[0m assign_ipv6_address_on_creation                = false
-      [32m+[0m[0m availability_zone                              = "us-east-1b"
-      [32m+[0m[0m availability_zone_id                           = (known after apply)
-      [32m+[0m[0m cidr_block                                     = "10.0.11.0/24"
-      [32m+[0m[0m enable_dns64                                   = false
-      [32m+[0m[0m enable_resource_name_dns_a_record_on_launch    = false
-      [32m+[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false
-      [32m+[0m[0m id                                             = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block_association_id                 = (known after apply)
-      [32m+[0m[0m ipv6_native                                    = false
-      [32m+[0m[0m map_public_ip_on_launch                        = false
-      [32m+[0m[0m owner_id                                       = (known after apply)
-      [32m+[0m[0m private_dns_hostname_type_on_launch            = (known after apply)
-      [32m+[0m[0m tags                                           = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-private-us-east-1b"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/internal-elb"    = "1"
-        }
-      [32m+[0m[0m tags_all                                       = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-private-us-east-1b"
-          [32m+[0m[0m "Project"                            = "aws-terraform-platform"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/internal-elb"    = "1"
-        }
-      [32m+[0m[0m vpc_id                                         = (known after apply)
-    }
-
-[1m  # module.networking.aws_subnet.public[0][0m will be created
-[0m  [32m+[0m[0m resource "aws_subnet" "public" {
-      [32m+[0m[0m arn                                            = (known after apply)
-      [32m+[0m[0m assign_ipv6_address_on_creation                = false
-      [32m+[0m[0m availability_zone                              = "us-east-1a"
-      [32m+[0m[0m availability_zone_id                           = (known after apply)
-      [32m+[0m[0m cidr_block                                     = "10.0.1.0/24"
-      [32m+[0m[0m enable_dns64                                   = false
-      [32m+[0m[0m enable_resource_name_dns_a_record_on_launch    = false
-      [32m+[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false
-      [32m+[0m[0m id                                             = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block_association_id                 = (known after apply)
-      [32m+[0m[0m ipv6_native                                    = false
-      [32m+[0m[0m map_public_ip_on_launch                        = true
-      [32m+[0m[0m owner_id                                       = (known after apply)
-      [32m+[0m[0m private_dns_hostname_type_on_launch            = (known after apply)
-      [32m+[0m[0m tags                                           = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-public-us-east-1a"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/elb"             = "1"
-        }
-      [32m+[0m[0m tags_all                                       = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-public-us-east-1a"
-          [32m+[0m[0m "Project"                            = "aws-terraform-platform"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/elb"             = "1"
-        }
-      [32m+[0m[0m vpc_id                                         = (known after apply)
-    }
-
-[1m  # module.networking.aws_subnet.public[1][0m will be created
-[0m  [32m+[0m[0m resource "aws_subnet" "public" {
-      [32m+[0m[0m arn                                            = (known after apply)
-      [32m+[0m[0m assign_ipv6_address_on_creation                = false
-      [32m+[0m[0m availability_zone                              = "us-east-1b"
-      [32m+[0m[0m availability_zone_id                           = (known after apply)
-      [32m+[0m[0m cidr_block                                     = "10.0.2.0/24"
-      [32m+[0m[0m enable_dns64                                   = false
-      [32m+[0m[0m enable_resource_name_dns_a_record_on_launch    = false
-      [32m+[0m[0m enable_resource_name_dns_aaaa_record_on_launch = false
-      [32m+[0m[0m id                                             = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block_association_id                 = (known after apply)
-      [32m+[0m[0m ipv6_native                                    = false
-      [32m+[0m[0m map_public_ip_on_launch                        = true
-      [32m+[0m[0m owner_id                                       = (known after apply)
-      [32m+[0m[0m private_dns_hostname_type_on_launch            = (known after apply)
-      [32m+[0m[0m tags                                           = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-public-us-east-1b"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/elb"             = "1"
-        }
-      [32m+[0m[0m tags_all                                       = {
-          [32m+[0m[0m "Environment"                        = "dev"
-          [32m+[0m[0m "ManagedBy"                          = "terraform"
-          [32m+[0m[0m "Name"                               = "evershop-dev-public-us-east-1b"
-          [32m+[0m[0m "Project"                            = "aws-terraform-platform"
-          [32m+[0m[0m "kubernetes.io/cluster/evershop-dev" = "shared"
-          [32m+[0m[0m "kubernetes.io/role/elb"             = "1"
-        }
-      [32m+[0m[0m vpc_id                                         = (known after apply)
-    }
-
-[1m  # module.networking.aws_vpc.this[0m will be created
-[0m  [32m+[0m[0m resource "aws_vpc" "this" {
-      [32m+[0m[0m arn                                  = (known after apply)
-      [32m+[0m[0m cidr_block                           = "10.0.0.0/16"
-      [32m+[0m[0m default_network_acl_id               = (known after apply)
-      [32m+[0m[0m default_route_table_id               = (known after apply)
-      [32m+[0m[0m default_security_group_id            = (known after apply)
-      [32m+[0m[0m dhcp_options_id                      = (known after apply)
-      [32m+[0m[0m enable_dns_hostnames                 = true
-      [32m+[0m[0m enable_dns_support                   = true
-      [32m+[0m[0m enable_network_address_usage_metrics = (known after apply)
-      [32m+[0m[0m id                                   = (known after apply)
-      [32m+[0m[0m instance_tenancy                     = "default"
-      [32m+[0m[0m ipv6_association_id                  = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block                      = (known after apply)
-      [32m+[0m[0m ipv6_cidr_block_network_border_group = (known after apply)
-      [32m+[0m[0m main_route_table_id                  = (known after apply)
-      [32m+[0m[0m owner_id                             = (known after apply)
-      [32m+[0m[0m tags                                 = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-vpc"
-        }
-      [32m+[0m[0m tags_all                             = {
-          [32m+[0m[0m "Environment" = "dev"
-          [32m+[0m[0m "ManagedBy"   = "terraform"
-          [32m+[0m[0m "Name"        = "evershop-dev-vpc"
-          [32m+[0m[0m "Project"     = "aws-terraform-platform"
-        }
+[1m  # module.observability.data.aws_region.current[0m will be read during apply
+  # (depends on a resource or a module with changes pending)
+[0m [36m<=[0m[0m data "aws_region" "current" {
+      [32m+[0m[0m description = (known after apply)
+      [32m+[0m[0m endpoint    = (known after apply)
+      [32m+[0m[0m id          = (known after apply)
+      [32m+[0m[0m name        = (known after apply)
     }
 
 [1m  # module.observability.aws_cloudwatch_log_group.application[0m will be created
@@ -1671,23 +581,7 @@ Terraform will perform the following actions:
 [1m  # module.observability.aws_iam_role.cloudwatch_agent[0m will be created
 [0m  [32m+[0m[0m resource "aws_iam_role" "cloudwatch_agent" {
       [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "sts:TagSession",
-                          [32m+[0m[0m "sts:AssumeRole",
-                        ]
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m Service = "pods.eks.amazonaws.com"
-                        }
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
+      [32m+[0m[0m assume_role_policy    = (known after apply)
       [32m+[0m[0m create_date           = (known after apply)
       [32m+[0m[0m force_detach_policies = false
       [32m+[0m[0m id                    = (known after apply)
@@ -1714,23 +608,7 @@ Terraform will perform the following actions:
 [1m  # module.observability.aws_iam_role.fluent_bit[0m will be created
 [0m  [32m+[0m[0m resource "aws_iam_role" "fluent_bit" {
       [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "sts:TagSession",
-                          [32m+[0m[0m "sts:AssumeRole",
-                        ]
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m Service = "pods.eks.amazonaws.com"
-                        }
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
+      [32m+[0m[0m assume_role_policy    = (known after apply)
       [32m+[0m[0m create_date           = (known after apply)
       [32m+[0m[0m force_detach_policies = false
       [32m+[0m[0m id                    = (known after apply)
@@ -1759,24 +637,7 @@ Terraform will perform the following actions:
       [32m+[0m[0m id          = (known after apply)
       [32m+[0m[0m name        = "evershop-dev-fluent-bit-policy"
       [32m+[0m[0m name_prefix = (known after apply)
-      [32m+[0m[0m policy      = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "logs:PutLogEvents",
-                          [32m+[0m[0m "logs:DescribeLogStreams",
-                          [32m+[0m[0m "logs:DescribeLogGroups",
-                          [32m+[0m[0m "logs:CreateLogStream",
-                          [32m+[0m[0m "logs:CreateLogGroup",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "arn:aws:logs:*:*:*"
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
+      [32m+[0m[0m policy      = (known after apply)
       [32m+[0m[0m role        = (known after apply)
     }
 
@@ -1792,8 +653,9 @@ Terraform will perform the following actions:
       [32m+[0m[0m id       = (known after apply)
       [32m+[0m[0m triggers = {
           [32m+[0m[0m "cluster_name" = "evershop-dev"
-          [32m+[0m[0m "region"       = "us-east-1"
+          [32m+[0m[0m "manifest_url" = "https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluent-bit-quickstart.yaml"
+          [32m+[0m[0m "region"       = (known after apply)
         }
     }
 
-[1mPlan:[0m [0m64 to add, 0 to change, 0 to destroy.
+[1mPlan:[0m [0m25 to add, 1 to change, 0 to destroy.

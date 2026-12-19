@@ -34,6 +34,7 @@ module "eks" {
   tags                = local.common_tags
 
   github_actions_role_arn = "arn:aws:iam::023703348935:role/github-actions-terraform-role"
+  viewer_principal_arn    = "arn:aws:iam::023703348935:user/avisek-devops-user"
 }
 
 module "alb_controller" {

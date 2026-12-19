@@ -145,6 +145,13 @@ resource "aws_eks_access_entry" "github_actions" {
   type          = "STANDARD"
 }
 
+resource "aws_eks_access_entry" "viewer" {
+  count         = var.viewer_principal_arn == null ? 0 : 1
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = var.viewer_principal_arn
+  type          = "STANDARD"
+}
+
 resource "aws_eks_access_policy_association" "github_actions_admin" {
   cluster_name  = aws_eks_cluster.this.name
   principal_arn = var.github_actions_role_arn
@@ -153,6 +160,21 @@ resource "aws_eks_access_policy_association" "github_actions_admin" {
   access_scope {
     type = "cluster"
   }
+
+  depends_on = [aws_eks_access_entry.github_actions]
+}
+
+resource "aws_eks_access_policy_association" "viewer" {
+  count         = var.viewer_principal_arn == null ? 0 : 1
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = var.viewer_principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminViewPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+
+  depends_on = [aws_eks_access_entry.viewer]
 }
 
 resource "aws_eks_addon" "pod_identity_agent" {
