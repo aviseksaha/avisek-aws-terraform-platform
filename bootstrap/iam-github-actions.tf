@@ -20,6 +20,42 @@ resource "aws_iam_openid_connect_provider" "github" {
   }
 }
 
+# data "aws_iam_policy_document" "github_actions_assume" {
+#   statement {
+#     effect  = "Allow"
+#     actions = ["sts:AssumeRoleWithWebIdentity"]
+
+#     principals {
+#       type        = "Federated"
+#       identifiers = [aws_iam_openid_connect_provider.github.arn]
+#     }
+
+#     # Allow only the plan workflow's PR/main subjects and the protected
+#     # GitHub Actions environment used by the apply workflow.
+#     condition {
+#       test     = "StringEquals"
+#       variable = "token.actions.githubusercontent.com:sub"
+#       values = [
+#         "repo:${var.github_repo}:pull_request",
+#         "repo:${var.github_repo}:ref:refs/heads/main",
+#         "repo:${var.github_repo}:environment:dev",
+#       ]
+#     }
+
+#     condition {
+#       test     = "StringEquals"
+#       variable = "token.actions.githubusercontent.com:aud"
+#       values   = ["sts.amazonaws.com"]
+#     }
+#   }
+# }
+
+
+locals {
+  github_repo_parts = split("/", var.github_repo)
+  github_oidc_repo  = "repo:${local.github_repo_parts[0]}@${var.github_owner_id}/${local.github_repo_parts[1]}@${var.github_repository_id}"
+}
+
 data "aws_iam_policy_document" "github_actions_assume" {
   statement {
     effect  = "Allow"
@@ -30,15 +66,13 @@ data "aws_iam_policy_document" "github_actions_assume" {
       identifiers = [aws_iam_openid_connect_provider.github.arn]
     }
 
-    # Allow only the plan workflow's PR/main subjects and the protected
-    # GitHub Actions environment used by the apply workflow.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repo}:pull_request",
-        "repo:${var.github_repo}:ref:refs/heads/main",
-        "repo:${var.github_repo}:environment:dev",
+        "${local.github_oidc_repo}:pull_request",
+        "${local.github_oidc_repo}:ref:refs/heads/main",
+        "${local.github_oidc_repo}:environment:dev",
       ]
     }
 

@@ -24,3 +24,13 @@ variable "github_repo" {
     error_message = "github_repo must be in owner/name format."
   }
 }
+
+variable "github_owner_id" {
+  description = "GitHub owner ID used in the OIDC subject"
+  type        = string
+}
+
+variable "github_repository_id" {
+  description = "GitHub repository ID used in the OIDC subject"
+  type        = string
+}
