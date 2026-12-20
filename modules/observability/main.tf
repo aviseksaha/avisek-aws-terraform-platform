@@ -113,7 +113,7 @@ resource "null_resource" "container_insights" {
   triggers = {
     cluster_name = var.cluster_name
     region       = data.aws_region.current.name
-    manifest_url = "https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluent-bit-quickstart.yaml"
+    manifest_url = "https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/3c44a07a68f9acfdd112ce048bba99b9cc579a7b/k8s-deployment-manifest-templates/deployment-mode/daemonset/container-insights-monitoring/quickstart/cwagent-fluent-bit-quickstart.yaml"
   }
 
   provisioner "local-exec" {
@@ -128,6 +128,7 @@ resource "null_resource" "container_insights" {
         | sed 's/{{http_server_port}}/2020/g' \
         | sed 's/{{read_from_head}}/Off/g' \
         | sed 's/{{read_from_tail}}/On/g' \
+        | sed -E 's/(  (cluster\.name|logs\.region|http\.server|http\.port|read\.head|read\.tail):) (.*)/\1 "\3"/' \
         | kubectl apply -f -
     EOT
   }
