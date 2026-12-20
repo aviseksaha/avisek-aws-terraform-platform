@@ -123,13 +123,12 @@ resource "null_resource" "container_insights" {
       aws eks update-kubeconfig --name ${var.cluster_name} --region ${data.aws_region.current.name}
       # ConfigMap data values must be strings, not YAML numbers or booleans.
       curl -fsSL "${self.triggers.manifest_url}" \
-        | sed 's/{{cluster_name}}/${var.cluster_name}/g' \
-        | sed 's/{{region_name}}/${data.aws_region.current.name}/g' \
-        | sed 's/{{http_server_toggle}}/On/g' \
-        | sed 's/{{http_server_port}}/2020/g' \
-        | sed 's/{{read_from_head}}/Off/g' \
-        | sed 's/{{read_from_tail}}/On/g' \
-        | sed -E 's/^([[:space:]]*(cluster\.name|logs\.region|http\.server|http\.port|read\.head|read\.tail):[[:space:]]*)([^"[:space:]#]+)(.*)$/\1"\3"\4/' \
+        | sed 's/{{cluster_name}}/"${var.cluster_name}"/g' \
+        | sed 's/{{region_name}}/"${data.aws_region.current.name}"/g' \
+        | sed 's/{{http_server_toggle}}/"On"/g' \
+        | sed 's/{{http_server_port}}/"2020"/g' \
+        | sed 's/{{read_from_head}}/"Off"/g' \
+        | sed 's/{{read_from_tail}}/"On"/g' \
         | kubectl apply -f -
     EOT
   }
