@@ -18,6 +18,7 @@ data "tls_certificate" "eks" {
 }
 
 # ── CLUSTER ───────────────────────────────────────────────────────────
+# Runs the managed Kubernetes control plane for this environment.
 resource "aws_eks_cluster" "this" {
   name     = var.cluster_name
   version  = var.cluster_version
@@ -47,6 +48,7 @@ resource "aws_eks_cluster" "this" {
 # ── MANAGED NODE GROUP ────────────────────────────────────────────────
 # WAF:Security    — nodes in private subnets, not internet-reachable
 # WAF:Reliability — multi-AZ, survives single AZ failure
+# Provides private EC2 worker capacity for Kubernetes workloads.
 resource "aws_eks_node_group" "general" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = var.node_group_name
@@ -85,6 +87,7 @@ resource "aws_eks_node_group" "general" {
 
 # ── OIDC PROVIDER ─────────────────────────────────────────────────────
 # WAF:Security — enables IRSA, pod-level IAM instead of node-level
+# Enables IAM roles for service accounts that use IRSA.
 resource "aws_iam_openid_connect_provider" "eks" {
   client_id_list  = ["sts.amazonaws.com"]
   thumbprint_list = [data.tls_certificate.eks.certificates[0].sha1_fingerprint]
@@ -94,6 +97,7 @@ resource "aws_iam_openid_connect_provider" "eks" {
 }
 
 # ── CLUSTER ADD-ONS ───────────────────────────────────────────────────
+# Provides DNS service discovery for Kubernetes services and pods.
 resource "aws_eks_addon" "coredns" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "coredns"
@@ -103,6 +107,7 @@ resource "aws_eks_addon" "coredns" {
   depends_on                  = [aws_eks_node_group.general]
 }
 
+# Configures per-node network proxying for Kubernetes Services.
 resource "aws_eks_addon" "kube_proxy" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "kube-proxy"
@@ -111,6 +116,7 @@ resource "aws_eks_addon" "kube_proxy" {
   tags                        = local.common_tags
 }
 
+# Provides VPC-native pod networking and IP address allocation.
 resource "aws_eks_addon" "vpc_cni" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "vpc-cni"
@@ -122,6 +128,7 @@ resource "aws_eks_addon" "vpc_cni" {
 # WAF:Security — IRSA gives the driver its own AWS identity
 # without service_account_role_arn it falls back to IMDS
 # which fails on private subnets — root cause of the timeout
+# Enables Kubernetes workloads to provision and attach EBS volumes.
 resource "aws_eks_addon" "ebs_csi" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "aws-ebs-csi-driver"
@@ -139,12 +146,14 @@ resource "aws_eks_addon" "ebs_csi" {
 # ── GITHUB ACTIONS EKS ACCESS ────────────────────────────────────────
 # WAF:Reliability — explicit access entry, not dependent on which
 # principal happened to create the cluster first
+# Grants the GitHub Actions role an explicit EKS access entry.
 resource "aws_eks_access_entry" "github_actions" {
   cluster_name  = aws_eks_cluster.this.name
   principal_arn = var.github_actions_role_arn
   type          = "STANDARD"
 }
 
+<<<<<<< HEAD
 resource "aws_eks_access_entry" "viewer" {
   count         = var.viewer_principal_arn == null ? 0 : 1
   cluster_name  = aws_eks_cluster.this.name
@@ -152,6 +161,9 @@ resource "aws_eks_access_entry" "viewer" {
   type          = "STANDARD"
 }
 
+=======
+# Grants the GitHub Actions role cluster-admin access for deployments.
+>>>>>>> 172a0bd (DESTROY-EVERSHOP-DEV-INCLUDING-DATA)
 resource "aws_eks_access_policy_association" "github_actions_admin" {
   cluster_name  = aws_eks_cluster.this.name
   principal_arn = var.github_actions_role_arn
@@ -177,6 +189,7 @@ resource "aws_eks_access_policy_association" "viewer" {
   depends_on = [aws_eks_access_entry.viewer]
 }
 
+# Lets pods obtain short-lived AWS credentials through EKS Pod Identity.
 resource "aws_eks_addon" "pod_identity_agent" {
   cluster_name                = aws_eks_cluster.this.name
   addon_name                  = "eks-pod-identity-agent"

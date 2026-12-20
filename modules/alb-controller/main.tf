@@ -8,7 +8,7 @@ locals {
 # No OIDC provider reference — role is cluster-agnostic
 data "aws_iam_policy_document" "pod_identity_assume" {
   statement {
-    effect  = "Allow"
+    effect = "Allow"
     actions = [
       "sts:AssumeRole",
       "sts:TagSession"
@@ -21,6 +21,7 @@ data "aws_iam_policy_document" "pod_identity_assume" {
 }
 
 # ── POD IDENTITY ROLE ─────────────────────────────────────────────────
+# Gives the ALB controller a dedicated AWS identity.
 resource "aws_iam_role" "alb_controller" {
   name               = "${var.cluster_name}-alb-controller-role"
   assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
@@ -32,12 +33,14 @@ data "http" "alb_policy" {
   url = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.7.1/docs/install/iam_policy.json"
 }
 
+# Defines the AWS permissions needed to manage load balancers and targets.
 resource "aws_iam_policy" "alb_controller" {
   name   = "${var.cluster_name}-alb-controller-policy"
   policy = data.http.alb_policy.response_body
   tags   = var.tags
 }
 
+# Attaches the controller permissions to its dedicated role.
 resource "aws_iam_role_policy_attachment" "alb_controller" {
   role       = aws_iam_role.alb_controller.name
   policy_arn = aws_iam_policy.alb_controller.arn
@@ -45,6 +48,7 @@ resource "aws_iam_role_policy_attachment" "alb_controller" {
 
 # ── POD IDENTITY ASSOCIATION ──────────────────────────────────────────
 # Binds the role to the exact service account in kube-system
+# Maps the controller service account to its dedicated IAM role.
 resource "aws_eks_pod_identity_association" "alb_controller" {
   cluster_name    = var.cluster_name
   namespace       = local.namespace
@@ -57,6 +61,7 @@ resource "aws_eks_pod_identity_association" "alb_controller" {
 # WAF:OpEx — controller installed as code, version pinned, reproducible
 # Note: removed serviceAccount.annotations.eks.amazonaws.com/role-arn
 # Pod Identity does not use service account annotations
+# Installs the AWS load balancer controller into the cluster.
 resource "helm_release" "alb_controller" {
   name       = "aws-load-balancer-controller"
   repository = "https://aws.github.io/eks-charts"

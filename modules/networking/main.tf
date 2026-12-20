@@ -6,6 +6,7 @@ locals {
 }
 
 # ── VPC ──────────────────────────────────────────────────────────────
+# Provides isolated networking for the EKS cluster and its workloads.
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
@@ -17,6 +18,7 @@ resource "aws_vpc" "this" {
 }
 
 # ── INTERNET GATEWAY ─────────────────────────────────────────────────
+# Connects public subnets to the internet.
 resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id
 
@@ -26,6 +28,7 @@ resource "aws_internet_gateway" "this" {
 }
 
 # ── PUBLIC SUBNETS ───────────────────────────────────────────────────
+# Hosts internet-facing load balancers across the configured AZs.
 resource "aws_subnet" "public" {
   count             = length(var.public_subnet_cidrs)
   vpc_id            = aws_vpc.this.id
@@ -42,6 +45,7 @@ resource "aws_subnet" "public" {
 }
 
 # ── PRIVATE SUBNETS ──────────────────────────────────────────────────
+# Keeps worker nodes and workloads in non-public subnets across AZs.
 resource "aws_subnet" "private" {
   count             = length(var.private_subnet_cidrs)
   vpc_id            = aws_vpc.this.id
@@ -56,6 +60,7 @@ resource "aws_subnet" "private" {
 }
 
 # ── ELASTIC IPs FOR NAT ──────────────────────────────────────────────
+# Supplies a stable public address for each NAT gateway.
 resource "aws_eip" "nat" {
   count  = length(var.public_subnet_cidrs)
   domain = "vpc"
@@ -68,6 +73,7 @@ resource "aws_eip" "nat" {
 }
 
 # ── NAT GATEWAYS (one per AZ for HA) ────────────────────────────────
+# Allows private subnet resources to make outbound internet requests.
 resource "aws_nat_gateway" "this" {
   count         = length(var.public_subnet_cidrs)
   allocation_id = aws_eip.nat[count.index].id
@@ -81,6 +87,7 @@ resource "aws_nat_gateway" "this" {
 }
 
 # ── PUBLIC ROUTE TABLE ───────────────────────────────────────────────
+# Routes public subnet internet traffic through the internet gateway.
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
@@ -94,6 +101,7 @@ resource "aws_route_table" "public" {
   })
 }
 
+# Associates the public route table with each public subnet.
 resource "aws_route_table_association" "public" {
   count          = length(var.public_subnet_cidrs)
   subnet_id      = aws_subnet.public[count.index].id
@@ -101,6 +109,7 @@ resource "aws_route_table_association" "public" {
 }
 
 # ── PRIVATE ROUTE TABLES (one per AZ) ───────────────────────────────
+# Routes each private subnet's outbound traffic through its AZ's NAT.
 resource "aws_route_table" "private" {
   count  = length(var.private_subnet_cidrs)
   vpc_id = aws_vpc.this.id
@@ -115,6 +124,7 @@ resource "aws_route_table" "private" {
   })
 }
 
+# Associates each private subnet with its route table.
 resource "aws_route_table_association" "private" {
   count          = length(var.private_subnet_cidrs)
   subnet_id      = aws_subnet.private[count.index].id

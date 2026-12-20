@@ -1,0 +1,157 @@
+name: Terraform Destroy (dev only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_destroy:
+        description: "Type DESTROY-EVERSHOP-DEV-INCLUDING-DATA to remove dev infrastructure and data"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-dev-state
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.14.3"
+  AWS_REGION: "us-east-1"
+  AWS_ACCOUNT_ID: "023703348935"
+  ROLE_ARN: "arn:aws:iam::023703348935:role/github-actions-terraform-role"
+
+jobs:
+  plan-dev:
+    name: Preview dev destruction
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: envs/dev
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify branch and destruction confirmation
+        env:
+          CONFIRM_DESTROY: ${{ inputs.confirm_destroy }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::This destroy workflow must run from main."
+            exit 1
+          fi
+          if [[ "$CONFIRM_DESTROY" != "DESTROY-EVERSHOP-DEV-INCLUDING-DATA" ]]; then
+            echo "::error::Confirmation text does not match; no resources were changed."
+            exit 1
+          fi
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Preview destroy plan (no changes applied)
+        run: terraform plan -destroy -no-color
+
+  destroy-dev:
+    name: Destroy dev infrastructure (bootstrap excluded)
+    needs: plan-dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: dev
+    defaults:
+      run:
+        working-directory: envs/dev
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify branch and destruction confirmation
+        env:
+          CONFIRM_DESTROY: ${{ inputs.confirm_destroy }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::This destroy workflow must run from main."
+            exit 1
+          fi
+          if [[ "$CONFIRM_DESTROY" != "DESTROY-EVERSHOP-DEV-INCLUDING-DATA" ]]; then
+            echo "::error::Confirmation text does not match; no resources were changed."
+            exit 1
+          fi
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Verify AWS account and EKS access
+        run: |
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          if [[ "$account_id" != "$AWS_ACCOUNT_ID" ]]; then
+            echo "::error::Expected AWS account $AWS_ACCOUNT_ID, got $account_id."
+            exit 1
+          fi
+
+          aws eks update-kubeconfig --name evershop-dev --region "$AWS_REGION"
+          if [[ "$(kubectl auth can-i '*' '*' --all-namespaces)" != "yes" ]]; then
+            echo "::error::The workflow role does not have cluster-admin access."
+            exit 1
+          fi
+
+      - name: Remove Argo CD workloads and persistent data
+        run: |
+          if kubectl get crd applications.argoproj.io >/dev/null 2>&1; then
+            kubectl delete application root-app \
+              --namespace argocd \
+              --ignore-not-found=true \
+              --wait=true \
+              --timeout=15m
+          fi
+
+          kubectl delete ingress --all --all-namespaces \
+            --ignore-not-found=true --wait=true --timeout=15m
+          kubectl delete services --all --all-namespaces \
+            --field-selector spec.type=LoadBalancer \
+            --ignore-not-found=true --wait=true --timeout=15m
+          kubectl delete statefulset postgres --namespace healthcare \
+            --ignore-not-found=true --wait=true --timeout=15m
+          kubectl delete pvc --all --all-namespaces \
+            --ignore-not-found=true --wait=true --timeout=15m
+
+      - name: Create and display destroy plan
+        run: |
+          terraform plan -destroy -out=dev-destroy.tfplan
+          terraform show -no-color dev-destroy.tfplan
+
+      - name: Apply destroy plan
+        run: terraform apply dev-destroy.tfplan

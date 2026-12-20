@@ -12,6 +12,10 @@ permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: terraform-dev-state
+  cancel-in-progress: false
+
 env:
   TF_VERSION: "1.14.3"
   AWS_REGION: "us-east-1"

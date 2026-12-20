@@ -50,6 +50,7 @@ module "alb_controller" {
 
 # Wait for ALB controller webhook pod to become ready before ArgoCD
 # creates Service resources that trigger the mutating webhook.
+# Delays ArgoCD creation until the ALB admission webhook is available.
 resource "time_sleep" "alb_controller_ready" {
   create_duration = "90s"
   depends_on      = [module.alb_controller]
