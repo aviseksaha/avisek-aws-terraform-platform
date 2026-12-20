@@ -40,6 +40,7 @@ reconstructed from reliable notes or session history.
 | 2026-12-14 | `Updated_README.md`                                      | Record EKS console Pods/Nodes unavailable incident | Console showed `Data unavailable` while cluster was Active | Documented missing IAM access entry, then the additional `AmazonEKSAdminViewPolicy` needed for Nodes |
 | 2026-12-13 | `Updated_README.md`                                      | Record EKS deployment failure diagnosis | Local Helm/Kubernetes credentials rejected; EBS CSI stuck creating | Document local-vs-GitHub EKS access, add-on health checks, and safe retry procedure |
 | 2026-12-20 | `.github/workflows/tf-destroy.yml`, `.github/workflows/tf-apply.yml`, Terraform `main.tf` files | Add protected dev destroy workflow and describe resources | No destroy workflow; Terraform resources lacked per-block descriptions | Added manual, confirmation-gated dev destroy workflow that preserves bootstrap, serialized against apply; added short purpose comments to all 44 resource blocks |
+| 2026-12-20 | `Updated_README.md`, `.github/workflows/tf-destroy.yml`, `.github/workflows/tf-apply.yml` | Document local and workflow execution and tighten workflow guards | Local destroy/permissions path missing; destroy workflow omitted `--all` for LoadBalancer services; manual apply could use another branch | Documented local versus GitHub Actions create/destroy and shared state requirements; corrected cleanup selector and restricted manual apply to `main` |
 
 ## Production Runbook — Bootstrap, Deploy, Operate, Destroy
 
@@ -53,6 +54,8 @@ reconstructed from reliable notes or session history.
   and sensitive infrastructure values. Store backups outside this repository.
 - Do not destroy the shared state bucket for an ordinary environment teardown.
   Bootstrap is a shared dependency for every environment.
+- There is no bootstrap GitHub Actions workflow; create/migrate bootstrap
+  locally. The GitHub workflows manage the `envs/dev` root only.
 
 ### 1. Create or migrate bootstrap state
 
@@ -120,23 +123,61 @@ The GitHub OIDC trust is restricted to this repository's PR/main subjects and
 the protected `dev` environment. The plan workflow intentionally skips forked
 PRs so they cannot use AWS credentials.
 
-### 2. Provision an environment
+### 2. Provision dev locally or with GitHub Actions
 
-Review and apply the dev root module:
+The complete Terraform root currently lives in `envs/dev`. The `staging` and
+`prod` directories contain backend configuration only, so do not run plans or
+applies from those directories until their root configurations are added.
+Both execution methods use the same S3 state key from `envs/dev/backend.tf`;
+never run them concurrently.
+
+#### Local execution
+
+Use an AWS profile/role for account `023703348935` with the required AWS
+permissions. For changes that configure Helm, Kubernetes, or run the
+Container Insights provisioner, the caller also needs EKS cluster-admin
+access. The current `AmazonEKSAdminViewPolicy` viewer access is read-only and
+is not sufficient for local apply/destroy. Check the caller and (when the
+cluster exists) Kubernetes access:
 
 ```bash
-cd ../envs/dev
+aws sts get-caller-identity
+# Only for an existing cluster; skip before first-time cluster creation.
+aws eks update-kubeconfig --name evershop-dev --region us-east-1
+kubectl auth can-i '*' '*' --all-namespaces
+```
+
+The last command must return `yes` for local Kubernetes-managed operations.
+From the repository root, initialize the shared backend, validate, inspect the
+plan, and apply it:
+
+```bash
+cd envs/dev
 terraform init
 terraform fmt -check
 terraform validate
 terraform plan -out=dev_tfplan
+terraform show dev_tfplan
 terraform apply dev_tfplan
 ```
 
-Terraform provisions networking, EKS, the ALB controller, Argo CD, and
-observability resources. Check AWS account and region before apply. Repeat for
-another environment only after its backend, variables, and approval controls
-have been reviewed.
+For first-time cluster creation, the EKS access check cannot succeed before
+the cluster exists; the local AWS identity must still be authorized to create
+the infrastructure and perform the Kubernetes operations later in the apply.
+If it is not, use the GitHub Actions path instead.
+
+#### GitHub Actions execution
+
+Open a pull request from this repository to `main` to run the Terraform Plan
+workflow and review its PR comment. After merge, changes under `envs/**` or
+`modules/**` trigger Terraform Apply; approve the protected `dev` environment
+deployment. To run it manually, select **Terraform Apply** in Actions, choose
+`main`, and start the workflow. OIDC supplies the GitHub Actions role; no local
+AWS credentials are used.
+
+Both paths update the same remote state. Let an in-progress Terraform
+operation finish before starting one through the other; the S3 lock protects
+the state, but it does not make overlapping user actions desirable.
 
 #### Troubleshooting: apply errors after EKS cluster creation
 
@@ -239,21 +280,58 @@ S3 lock file prevents simultaneous Terraform operations.
 
 ### 4. Destroy dev (keep bootstrap and state)
 
-The supported destroy path is the manual **Terraform Destroy (dev only)**
-GitHub Actions workflow. It runs only from `main` and requires the exact
-confirmation `DESTROY-EVERSHOP-DEV-INCLUDING-DATA`. First it displays a
-destroy-plan preview without changing resources; then the protected `dev`
-GitHub Environment requires approval. After approval, it removes the Argo CD
-root application, ingress/load-balancer services, and persistent volumes,
-then creates and applies a fresh destroy plan from `envs/dev`. This deletes
-application data, including PVC-backed data; back up anything that must be
-retained.
+Destroy only from `envs/dev`; never run `terraform destroy` from `bootstrap`.
+This deletes application data, including PVC-backed data. Back up anything
+that must be retained and pull a secure state backup before destroying.
+
+For **local destroy**, use an AWS identity with the needed AWS permissions and
+EKS cluster-admin access. The current viewer policy is insufficient. From
+`envs/dev`, initialize the shared backend, verify the AWS identity and
+Kubernetes permissions, remove the Argo CD-managed workloads and persistent
+volumes, then review and apply a saved destroy plan:
+
+```bash
+cd envs/dev
+terraform init
+aws sts get-caller-identity
+aws eks update-kubeconfig --name evershop-dev --region us-east-1
+kubectl auth can-i '*' '*' --all-namespaces
+
+# Use a new, secure filename; Terraform state can contain sensitive values.
+umask 077
+terraform state pull > "$HOME/evershop-dev-before-destroy.tfstate"
+
+if kubectl get crd applications.argoproj.io >/dev/null 2>&1; then
+  kubectl delete application root-app -n argocd --ignore-not-found=true --wait=true --timeout=15m
+fi
+kubectl delete ingress --all -A --ignore-not-found=true --wait=true --timeout=15m
+kubectl delete svc --all -A --field-selector spec.type=LoadBalancer --ignore-not-found=true --wait=true --timeout=15m
+kubectl delete statefulset postgres -n healthcare --ignore-not-found=true --wait=true --timeout=15m
+kubectl delete pvc --all -A --ignore-not-found=true --wait=true --timeout=15m
+
+terraform plan -destroy -out=dev-destroy.tfplan
+terraform show -no-color dev-destroy.tfplan
+# Apply only after confirming the plan contains the expected dev resources.
+terraform apply dev-destroy.tfplan
+```
+
+If `kubectl auth can-i` does not return `yes`, stop and switch to an
+authorized identity. Wait for Kubernetes load balancers and EBS volumes to be
+removed. Do not run these commands while a GitHub Actions Terraform job is
+active.
+
+For **GitHub Actions destroy**, use the manual **Terraform Destroy (dev only)**
+workflow from `main`. Enter
+`DESTROY-EVERSHOP-DEV-INCLUDING-DATA`; inspect its destroy-plan preview, then
+approve the protected `dev` environment. The workflow removes Argo CD
+workloads, ingress/load-balancer services, and PVCs, then generates and applies
+a fresh destroy plan from `envs/dev`.
 
 The workflow never runs Terraform from `bootstrap`, so the bootstrap project,
 S3 state bucket, and GitHub OIDC provider/role remain. The `staging` and `prod`
 directories currently contain backend configuration only; the destroy
-workflow targets the configured `dev` root. Do not run local Terraform
-operations concurrently with the workflow.
+workflow targets the configured `dev` root. Local and GitHub Actions
+operations share the same remote state; do not overlap them.
 
 ### 5. Permanently destroy the entire platform (last resort)
 
