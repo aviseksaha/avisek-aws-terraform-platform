@@ -153,7 +153,7 @@ resource "aws_eks_access_entry" "github_actions" {
   type          = "STANDARD"
 }
 
-<<<<<<< HEAD
+# Adds an EKS access entry for the configured viewer principal.
 resource "aws_eks_access_entry" "viewer" {
   count         = var.viewer_principal_arn == null ? 0 : 1
   cluster_name  = aws_eks_cluster.this.name
@@ -161,9 +161,7 @@ resource "aws_eks_access_entry" "viewer" {
   type          = "STANDARD"
 }
 
-=======
 # Grants the GitHub Actions role cluster-admin access for deployments.
->>>>>>> 172a0bd (DESTROY-EVERSHOP-DEV-INCLUDING-DATA)
 resource "aws_eks_access_policy_association" "github_actions_admin" {
   cluster_name  = aws_eks_cluster.this.name
   principal_arn = var.github_actions_role_arn
